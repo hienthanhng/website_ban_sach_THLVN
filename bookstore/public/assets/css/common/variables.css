@@ -1,0 +1,15 @@
+/* Biến dùng chung: đổi màu/cỡ chữ ở đây là đổi toàn site */
+:root {
+  --blue-900: #0b4fa8;
+  --blue-600: #1a6fd0;
+  --blue-100: #d9e9fc;
+  --blue-50:  #eef5ff;
+  --text:     #1b2a41;
+  --text-2:   #2b3f5c;
+  --muted:    #46566e;
+  --red:      #c62828;
+  --star:     #e8a200;
+  --white:    #fff;
+  --radius:   10px;
+  --header-h: 72px;   /* chiều cao header: dùng cho menu trái dính (sticky) */
+}

@@ -1,0 +1,15 @@
+# Thông tin riêng của từng máy
+config/database.php
+.env
+
+# File người dùng tải lên + log (giữ lại .gitkeep để Git nhớ thư mục)
+storage/uploads/*
+storage/logs/*
+!storage/uploads/.gitkeep
+!storage/logs/.gitkeep
+
+# Hệ điều hành / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

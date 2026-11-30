@@ -1,0 +1,7 @@
+# Đưa mọi URL không phải file/thư mục thật về index.php (URL đẹp)
+RewriteEngine On
+# Nếu chạy trong thư mục con của XAMPP, bỏ comment và sửa cho đúng:
+RewriteBase /bookstore-mvc/bookstore/public/
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]
