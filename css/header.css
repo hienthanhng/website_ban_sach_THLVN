@@ -1,0 +1,231 @@
+/* CSS của layout/header.php. Đặt tại css/header.css.
+   Đổi màu cho hợp website ở khối :root bên dưới. */
+:root {
+    --h-bg: #ffffff;
+    --h-text: #222222;
+    --h-main: #1f4e78;
+    /* màu chủ đạo */
+    --h-main-dark: #163a5a;
+    --h-border: #e3e6ea;
+    --h-badge: #d93025;
+}
+
+/* ===== Khung header ===== */
+.top {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 12px 24px;
+    background: var(--h-bg);
+    color: var(--h-text);
+    border-bottom: 1px solid var(--h-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+/* ===== Logo ===== */
+.top .logo {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: var(--h-main);
+    font-size: 20px;
+    font-weight: bold;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.top .logo small {
+    font-size: 11px;
+    font-weight: normal;
+    color: #777;
+}
+
+/* ===== Ô tìm kiếm ===== */
+.top .search {
+    flex: 1;
+    display: flex;
+    max-width: 640px;
+    border: 1px solid var(--h-main);
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.top .search select,
+.top .search input,
+.top .search button {
+    border: 0;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.top .search select {
+    padding: 0 8px;
+    background: #f4f6f8;
+    border-right: 1px solid var(--h-border);
+    color: var(--h-text);
+}
+
+.top .search input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    outline: none;
+}
+
+.top .search button {
+    padding: 0 20px;
+    background: var(--h-main);
+    color: #fff;
+    cursor: pointer;
+}
+
+.top .search button:hover {
+    background: var(--h-main-dark);
+}
+
+/* ===== Giỏ hàng + tài khoản (đã đăng nhập) ===== */
+.top .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.top .icon-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--h-text);
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.top .icon-btn:hover {
+    background: #eef2f6;
+    color: var(--h-main);
+}
+
+/* Số lượng trên biểu tượng giỏ hàng */
+.top .badge {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--h-badge);
+    color: #fff;
+    font-size: 11px;
+    line-height: 18px;
+    text-align: center;
+}
+
+/* ===== Menu tài khoản (mở khi rê chuột hoặc bấm vào) ===== */
+.top .account {
+    position: relative;
+}
+
+.top .account-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 100%;
+    min-width: 170px;
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+    background: #fff;
+    border: 1px solid var(--h-border);
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .12);
+}
+
+.top .account:hover .account-menu,
+.top .account:focus-within .account-menu {
+    display: block;
+}
+
+.top .account-menu a,
+.top .account-menu button {
+    display: block;
+    width: 100%;
+    padding: 10px 16px;
+    border: 0;
+    background: none;
+    text-align: left;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--h-text);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.top .account-menu a:hover,
+.top .account-menu button:hover {
+    background: #eef2f6;
+    color: var(--h-main);
+}
+
+.top .account-menu form {
+    margin: 0;
+}
+
+/* ===== Nút Đăng nhập / Đăng ký (khách vãng lai) ===== */
+.top .auth-btns {
+    display: flex;
+    gap: 10px;
+    margin-left: auto;
+}
+
+.top .btn-outline,
+.top .btn-solid {
+    padding: 9px 18px;
+    border: 1px solid var(--h-main);
+    border-radius: 6px;
+    font-size: 14px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.top .btn-outline {
+    color: var(--h-main);
+    background: #fff;
+}
+
+.top .btn-outline:hover {
+    background: #eef2f6;
+}
+
+.top .btn-solid {
+    color: #fff;
+    background: var(--h-main);
+}
+
+.top .btn-solid:hover {
+    background: var(--h-main-dark);
+}
+
+/* ===== Màn hình nhỏ ===== */
+@media (max-width: 720px) {
+    .top {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 10px 14px;
+    }
+
+    .top .search {
+        order: 3;
+        flex-basis: 100%;
+        max-width: none;
+    }
+}

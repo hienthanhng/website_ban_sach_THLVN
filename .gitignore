@@ -1,0 +1,15 @@
+# Thông tin bí mật
+config.php
+
+# Thư viện cài bằng composer (chạy: composer install)
+vendor/
+
+# Ảnh người dùng upload (giữ lại thư mục, bỏ file)
+uploads/*
+!uploads/.gitkeep
+!uploads/books/.gitkeep
+
+# Hệ điều hành / editor
+.DS_Store
+Thumbs.db
+.vscode/

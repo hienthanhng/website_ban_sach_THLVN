@@ -1,0 +1,290 @@
+/* ============================================================
+   CSS DÙNG CHUNG CHO TOÀN WEBSITE (nạp trong layout/header.php)
+   1. Biến màu, font  2. Nền tảng  3. Bố cục khung trang (CSS cũ của nhóm)
+   4. Thành phần của header  5. Footer
+   CSS riêng của từng trang đặt trong thư mục css/
+   ============================================================ */
+
+/* ===== 1. BIẾN MÀU, FONT =====
+   LƯU Ý: các giá trị dưới đây là mình ước lượng theo tên biến trong CSS cũ.
+   Nếu bạn còn khối :root cũ thì dán đè vào đây để giữ đúng màu cũ. */
+:root {
+  --header-h: 76px;           /* chiều cao header, menu trái bám theo giá trị này */
+  --white: #ffffff;
+  --bg: #f3f8ff;              /* màu nền trang */
+  --blue-50: #eaf3ff;
+  --blue-600: #1e6fd9;
+  --blue-700: #1859b0;
+  --blue-900: #0f2f5c;
+  --text: #1b2a3d;
+  --text-2: #3b5578;
+  --red: #d93025;
+  --radius: 8px;
+}
+
+/* ===== 2. NỀN TẢNG ===== */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Be Vietnam Pro', sans-serif;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+
+/* ===== 3. BỐ CỤC KHUNG TRANG (CSS cũ của nhóm, giữ nguyên) ===== */
+
+/* ===== Header (dính ở đầu trang) ===== */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 24px;
+  background: var(--white);
+  border-bottom: 1px solid #d6e6fb;
+}
+
+.logo {
+  font-family: 'Lora', serif;
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--blue-900);
+  white-space: nowrap;
+}
+
+.logo small {
+  display: block;
+  font: 500 11px 'Be Vietnam Pro', sans-serif;
+  color: #3b5578;
+}
+
+.search {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  border: 2px solid var(--blue-600);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--white);
+}
+
+.search select {
+  border: 0;
+  border-right: 1px solid #cfe0f7;
+  padding: 0 12px;
+  background: var(--blue-50);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 12px;
+  font: inherit;
+  font-size: 14px;
+  outline: 0;
+}
+
+.search button {
+  border: 0;
+  padding: 0 22px;
+  background: var(--blue-600);
+  color: var(--white);
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* ===== Thân trang ===== */
+.layout {
+  display: flex;
+}
+
+/* Menu trái: dính dưới header, cao đúng phần màn hình còn lại */
+.side {
+  width: 200px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 12px;
+  background: var(--white);
+
+  position: sticky;
+  top: var(--header-h);
+  height: calc(100vh - var(--header-h));
+  height: calc(100dvh - var(--header-h));
+  align-self: flex-start;
+  overflow-y: auto;
+}
+
+.nav-item {
+  padding: 12px;
+  border-radius: var(--radius);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.nav-item:hover {
+  background: var(--blue-50);
+}
+
+.nav-item.active {
+  background: var(--blue-600);
+  color: var(--white);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 800px) {
+  .top {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .search {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .actions {
+    margin-left: auto;
+  }
+
+  .layout {
+    flex-direction: column;
+  }
+
+  .side {
+    position: static;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 8px 12px;
+  }
+
+  .nav-item {
+    white-space: nowrap;
+  }
+}
+
+/* ===== 4. THÀNH PHẦN CỦA HEADER (viết thêm cho khớp phong cách trên) ===== */
+.actions { align-items: center; }
+
+.icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--blue-900);
+}
+.icon-btn:hover { background: var(--blue-50); color: var(--blue-600); }
+
+/* Số lượng trên biểu tượng giỏ hàng */
+.badge {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--red);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* Menu tài khoản: mở khi rê chuột hoặc bấm vào */
+.account { position: relative; }
+
+.account-menu {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: 100%;
+  min-width: 170px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--white);
+  border: 1px solid #d6e6fb;
+  border-radius: var(--radius);
+  box-shadow: 0 8px 20px rgba(15, 47, 92, .12);
+}
+.account:hover .account-menu,
+.account:focus-within .account-menu { display: block; }
+
+.account-menu a,
+.account-menu button {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.account-menu a:hover,
+.account-menu button:hover { background: var(--blue-50); color: var(--blue-600); }
+.account-menu form { margin: 0; }
+
+/* Nút Đăng nhập / Đăng ký (khách vãng lai) */
+.auth-btns { display: flex; gap: 10px; }
+
+.btn-outline,
+.btn-solid {
+  padding: 10px 18px;
+  border: 2px solid var(--blue-600);
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.btn-outline { color: var(--blue-600); background: var(--white); }
+.btn-outline:hover { background: var(--blue-50); }
+.btn-solid { color: var(--white); background: var(--blue-600); }
+.btn-solid:hover { background: var(--blue-700); border-color: var(--blue-700); }
+
+@media (max-width: 800px) {
+  .auth-btns { margin-left: auto; }
+}
+
+/* ===== 5. FOOTER ===== */
+.custom-footer {
+  padding: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-2);
+}
