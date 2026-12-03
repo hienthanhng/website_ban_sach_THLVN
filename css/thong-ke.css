@@ -73,7 +73,7 @@
     gap: 16px;
 }
 
-.tk-cards {   /* Một thẻ: nền trắng, viền, bo góc */
+.tk-card {   /* Một thẻ: nền trắng, viền, bo góc */
     padding: 14px 16px;
     background: var(--white);
     border: 1px solid #b7cdea;
