@@ -1,14 +1,14 @@
-<?php         // chỉ nhân viên mới vào được
-include("layout/header.php");
+<?php
+// Trang chủ cho khách ghé thăm và khách hàng
+include __DIR__ . "/layout/header.php";
 ?>
-<link rel="stylesheet" href="<?= BASE_URL ?>css/don-hang.css">
+<div class="layout">
+    <?php include __DIR__ . "/layout/sidebar.php"; ?>
 
-<div class="container">
-    <?php include("layout/sidebar.php"); ?>
-    <div class="content">
-        <h1>Quản lý đơn hàng</h1>
-        <!-- Giao diện quản lý đơn hàng của nhân viên -->
-    </div>
+    <main class="main">
+        <h1>Trang chủ</h1>
+        <p>Chào mừng bạn đến với nhà sách trực tuyến.</p>
+        <!-- Danh sách sách sẽ đặt ở đây -->
+    </main>
 </div>
-
-<?php include("layout/footer.php"); ?>   
+<?php include __DIR__ . "/layout/footer.php"; ?>

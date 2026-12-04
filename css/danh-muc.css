@@ -1,1 +1,358 @@
-/* CSS riêng của trang danh-muc */
+
+/* =====================================
+   TRANG DANH MUC SACH - CUSTOMER
+===================================== */
+
+/* Khu vực nội dung chính */
+.dm-page {
+    padding: 22px;
+    color: #26364a;
+}
+
+/* =====================================
+   BANNER DANH MUC
+===================================== */
+
+.dm-banner {
+    background: linear-gradient(120deg, #1554a3, #2878d2);
+    color: #ffffff;
+    padding: 35px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 180px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 12px rgba(21, 84, 163, 0.12);
+}
+
+.dm-banner span {
+    font-size: 12px;
+    letter-spacing: 1px;
+    font-weight: 600;
+    opacity: 0.9;
+}
+
+.dm-banner h1 {
+    font-family: 'Lora', serif;
+    font-size: 32px;
+    margin: 12px 0;
+}
+
+.dm-banner p {
+    font-size: 15px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.dm-banner-icon {
+    font-size: 75px;
+    background: rgba(255, 255, 255, 0.15);
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* =====================================
+   KHU VUC NOI DUNG DANH MUC
+===================================== */
+
+.dm-content {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(30, 70, 110, 0.06);
+}
+
+.dm-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    gap: 12px;
+}
+
+.dm-heading h2 {
+    font-size: 21px;
+    margin: 0 0 7px;
+    color: #26364a;
+}
+
+.dm-heading p {
+    margin: 0;
+    color: #718096;
+    font-size: 14px;
+}
+
+.dm-total {
+    background: #eaf2ff;
+    color: #1554a3;
+    padding: 9px 15px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* =====================================
+   DANH SACH THE DANH MUC
+===================================== */
+
+.dm-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.dm-card {
+    border: 1px solid #e2eaf4;
+    border-radius: 13px;
+    padding: 22px;
+    background: #ffffff;
+    transition: all 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    min-height: 230px;
+}
+
+.dm-card:hover {
+    border-color: #2878d2;
+    transform: translateY(-4px);
+    box-shadow: 0 7px 18px rgba(30, 90, 160, 0.12);
+}
+
+/* Icon danh muc */
+.dm-card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #eaf2ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    margin-bottom: 15px;
+}
+
+.dm-card h3 {
+    font-size: 17px;
+    color: #174f91;
+    margin: 0 0 10px;
+}
+
+.dm-description {
+    font-size: 13px;
+    color: #718096;
+    line-height: 1.6;
+    margin: 0 0 20px;
+    flex: 1;
+}
+
+/* Phan cuoi the danh muc */
+.dm-card-bottom {
+    border-top: 1px solid #edf1f6;
+    padding-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.dm-card-bottom > span {
+    font-size: 12px;
+    color: #718096;
+}
+
+.dm-card-bottom a {
+    text-decoration: none;
+    color: #1764b5;
+    font-size: 13px;
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+.dm-card-bottom a:hover {
+    color: #0b3970;
+}
+
+/* Khong co danh muc */
+.dm-grid > p {
+    grid-column: 1 / -1;
+    padding: 35px;
+    text-align: center;
+    color: #718096;
+    background: #f7faff;
+    border-radius: 12px;
+}
+
+/* =====================================
+   RESPONSIVE - DIEN THOAI, TABLET
+===================================== */
+
+@media (max-width: 1000px) {
+    .dm-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .dm-page {
+        padding: 12px;
+    }
+
+    .dm-banner {
+        padding: 22px;
+    }
+
+    .dm-banner h1 {
+        font-size: 25px;
+    }
+
+    .dm-banner-icon {
+        display: none;
+    }
+
+    .dm-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dm-content {
+        padding: 18px;
+    }
+
+    .dm-heading {
+        align-items: flex-start;
+    }
+}
+
+/* =====================================
+   TRANG TRI MAU SAC BO SUNG
+===================================== */
+
+/* Banner có thêm hiệu ứng trang trí */
+.dm-banner {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #124b96, #2878d2, #4199e8);
+}
+
+.dm-banner::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    right: 100px;
+    top: -110px;
+}
+
+.dm-banner-icon {
+    position: relative;
+    z-index: 1;
+    background: linear-gradient(135deg, #ffffff40, #ffffff15);
+    border: 1px solid rgba(255,255,255,0.25);
+}
+
+/* Thêm đường màu trên đầu mỗi thẻ */
+.dm-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.dm-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: #2878d2;
+}
+
+.dm-card:nth-child(4n + 1)::before {
+    background: #2878d2;
+}
+
+.dm-card:nth-child(4n + 2)::before {
+    background: #18a999;
+}
+
+.dm-card:nth-child(4n + 3)::before {
+    background: #f0a83a;
+}
+
+.dm-card:nth-child(4n)::before {
+    background: #a477d4;
+}
+
+/* Màu nền icon từng thẻ */
+.dm-card:nth-child(4n + 1) .dm-card-icon {
+    background: #e5f0ff;
+    color: #2878d2;
+}
+
+.dm-card:nth-child(4n + 2) .dm-card-icon {
+    background: #e0f7f1;
+    color: #159b83;
+}
+
+.dm-card:nth-child(4n + 3) .dm-card-icon {
+    background: #fff3dc;
+    color: #d99120;
+}
+
+.dm-card:nth-child(4n) .dm-card-icon {
+    background: #f1e9ff;
+    color: #9364c7;
+}
+
+/* Hiệu ứng thẻ khi rê chuột */
+.dm-card:hover {
+    background: #fbfdff;
+    border-color: #b5d5f7;
+    transform: translateY(-6px);
+    box-shadow: 0 10px 24px rgba(40, 100, 170, 0.14);
+}
+
+/* Nút xem sách */
+.dm-card-bottom a {
+    background: #eaf2ff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.dm-card-bottom a:hover {
+    background: #1764b5;
+    color: #ffffff;
+}
+
+/* Số lượng danh mục */
+.dm-total {
+    background: linear-gradient(135deg, #e6f1ff, #dceaff);
+    border: 1px solid #c8ddfa;
+}
+
+/* Tiêu đề khu vực */
+.dm-heading h2 {
+    position: relative;
+}
+
+.dm-heading h2::after {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 3px;
+    background: linear-gradient(90deg, #2878d2, #18a999);
+    border-radius: 5px;
+    margin-top: 9px;
+}
+
+/* Phần cuối thẻ */
+.dm-card-bottom {
+    border-top: 1px solid #e8eef7;
+}

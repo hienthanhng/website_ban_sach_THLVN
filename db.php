@@ -13,10 +13,10 @@ if (!defined('BASE_URL')) {
     define('BASE_URL', '/THLVN_NHOM4/');
 }
 
-// >>> Giá trị cột vai trò trong bảng tài khoản. SỬA cho khớp CSDL hiện có. <<<
-define('ROLE_ADMIN',    'admin');
-define('ROLE_STAFF',    'staff');
-define('ROLE_CUSTOMER', 'customer');
+// Giá trị cột VaiTro trong bảng TaiKhoan (phải khớp ENUM trong database/website_ban_sach.sql)
+define('ROLE_ADMIN',    'quan tri vien');
+define('ROLE_STAFF',    'nhan vien');
+define('ROLE_CUSTOMER', 'khach hang');
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
