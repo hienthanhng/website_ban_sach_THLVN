@@ -1,0 +1,54 @@
+/* CSS riêng của trang đăng ký (both/signup.php) */
+
+.dk-box {   /* khung trắng ở giữa trang chứa form */
+    max-width: 460px;
+    margin: 24px auto;
+    padding: 24px 28px;
+    background: var(--white);
+    border: 1px solid #b7cdea;
+    border-radius: 12px;
+}
+
+.dk-title { margin: 0 0 17px; font-size: 24px; }  /* tiêu đề "Đăng ký tài khoản" */
+
+.dk-form { display: flex; flex-direction: column; gap: 6px; }  /* các ô xếp dọc */
+.dk-form label { margin-top: 8px; font-size: 14px; font-weight: 500; }  /* nhãn phía trên mỗi ô */
+
+.dk-form input {  /* ô nhập: có viền, bo góc */
+    padding: 10px 12px;
+    border: 1px solid #9db8dd;
+    border-radius: var(--radius);
+    font: inherit;
+}
+.dk-form input:focus { outline: 2px solid var(--blue-600); outline-offset: 1px; }  /* viền xanh khi đang gõ */
+
+.dk-btn {   /* nút "Đăng ký" nền xanh, chữ trắng */
+    margin-top: 16px;
+    padding: 11px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--blue-600);
+    color: var(--white);
+    font-weight: 700;
+    cursor: pointer;
+}
+.dk-btn:hover { background: var(--blue-700); }
+
+.dk-chuyen { margin: 12px 0 0; font-size: 14px; text-align: center; color: var(--text-2); }  /* dòng "Đã có tài khoản?" */
+
+.dk-loi { /* khung đỏ liệt kê lỗi */
+    margin: 0 0 12px;
+    padding: 12px 16px 12px 32px;
+    border-radius: var(--radius);
+    background: #fde8e8;
+    color: #9b1c1c;
+    font-size: 14px;
+}
+.dk-ok {  /* khung xanh báo đăng ký thành công */
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    background: #e3f5e9;
+    color: #15803d;
+}
+.dk-chuyen a { color: var(--blue-600); font-weight: 700; }   /* chữ "Đăng nhập" xanh, in đậm */
+.dk-chuyen a:hover { text-decoration: underline; }  /* rê chuột thì gạch chân */
