@@ -17,4 +17,4 @@ if (ini_get("session.use_cookies")) {
 session_destroy(); //hủy phiên
 
 header("Location: " . BASE_URL . "trangchu.php");  //Về trang chủ
-exit()
+exit();
