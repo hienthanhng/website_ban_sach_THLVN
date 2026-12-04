@@ -1,24 +1,88 @@
+
 <?php
 // Trang khách ghé thăm xem được -> KHÔNG gọi checkSession().
 include("../layout/header.php");
 
-// Dữ liệu mẫu để làm giao diện trước. Khi làm backend thì thay bằng truy vấn CSDL.
-$danhMuc = [
-    ['ten' => 'Tên thể loại 1'],
-    ['ten' => 'Tên thể loại 2'],
-];
+// Lấy danh sách danh mục và số lượng sách trong từng danh mục
+$sql = "SELECT 
+            d.MaDanhMuc,
+            d.TenDanhMuc,
+            d.MoTa,
+            COUNT(s.MaSach) AS SoLuongSach
+        FROM DanhMuc d
+        LEFT JOIN Sach s
+            ON d.MaDanhMuc = s.MaDanhMuc
+            AND s.TrangThai = 'dang ban'
+            AND s.TrangThaiDuyet = 'da duyet'
+        WHERE d.TrangThai = 'hien thi'
+        GROUP BY d.MaDanhMuc, d.TenDanhMuc, d.MoTa
+        ORDER BY d.TenDanhMuc ASC";
+
+$result = $conn->query($sql);
 ?>
+
 <link rel="stylesheet" href="<?= BASE_URL ?>css/danh-muc.css">
 
 <div class="layout">
     <?php include("../layout/sidebar.php"); ?>
 
     <main class="main">
-        <h1>Danh mục sách</h1>
-        <div class="danh-muc-list">
-            <?php foreach ($danhMuc as $dm): ?>
-                <a class="danh-muc-item" href="#"><?= e($dm['ten']) ?></a>
-            <?php endforeach; ?>
+        <div class="dm-page">
+
+            <div class="dm-banner">
+                <div>
+                    <span>NHÀ SÁCH TRỰC TUYẾN</span>
+                    <h1>Danh mục sách</h1>
+                    <p>Khám phá những cuốn sách theo thể loại yêu thích của bạn.</p>
+                </div>
+                <div class="dm-banner-icon">📚</div>
+            </div>
+
+            <section class="dm-content">
+                <div class="dm-heading">
+                    <div>
+                        <h2>Khám phá theo thể loại</h2>
+                        <p>Lựa chọn danh mục để tìm kiếm sách.</p>
+                    </div>
+
+                    <?php if ($result): ?>
+                        <span class="dm-total">
+                            <?= $result->num_rows ?> danh mục
+                        </span>
+                    <?php endif; ?>
+                </div>
+
+                <div class="dm-grid">
+                    <?php if ($result && $result->num_rows > 0): ?>
+
+                        <?php while ($dm = $result->fetch_assoc()): ?>
+                            <div class="dm-card">
+                                <div class="dm-card-icon">📖</div>
+
+                                <h3><?= e($dm['TenDanhMuc']) ?></h3>
+
+                                <p class="dm-description">
+                                    <?= e($dm['MoTa'] ?: 'Khám phá những cuốn sách thuộc thể loại này.') ?>
+                                </p>
+
+                                <div class="dm-card-bottom">
+                                    <span>
+                                        <?= (int)$dm['SoLuongSach'] ?> cuốn sách
+                                    </span>
+
+                                    <a href="<?= BASE_URL ?>customer/tim-kiem.php?the_loai=<?= (int)$dm['MaDanhMuc'] ?>">
+                                        Xem sách →
+                                    </a>
+                                </div>
+                            </div>
+                        <?php endwhile; ?>
+
+                    <?php else: ?>
+                        <p>Hiện chưa có danh mục sách nào.</p>
+                    <?php endif; ?>
+                </div>
+            </section>
+
         </div>
     </main>
 </div>

@@ -34,7 +34,25 @@ $cartCount  = array_sum((array) ($_SESSION['cart'] ?? []));
   <form class="search" role="search" action="<?= BASE_URL ?>customer/tim-kiem.php" method="get">
     <select name="the_loai" aria-label="Thể loại">
       <option value="">Tất cả</option>
-      <?php /* TODO: lặp danh sách TheLoai từ CSDL */ ?>
+      <?php
+$sqlDanhMuc = "SELECT MaDanhMuc, TenDanhMuc
+               FROM DanhMuc
+               WHERE TrangThai = 'hien thi'
+               ORDER BY TenDanhMuc ASC";
+
+$resultDanhMuc = $conn->query($sqlDanhMuc);
+
+if ($resultDanhMuc):
+    while ($dm = $resultDanhMuc->fetch_assoc()):
+?>
+    <option value="<?= (int)$dm['MaDanhMuc'] ?>"
+        <?= (string)($_GET['the_loai'] ?? '') === (string)$dm['MaDanhMuc'] ? 'selected' : '' ?>>
+        <?= e($dm['TenDanhMuc']) ?>
+    </option>
+<?php
+    endwhile;
+endif;
+?>
     </select>
     <input type="search" name="q"
            value="<?= e(is_string($_GET['q'] ?? null) ? $_GET['q'] : '') ?>"
