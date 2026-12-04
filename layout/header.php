@@ -6,7 +6,7 @@ require_once __DIR__ . "/../functions.php";
 
 // >>> ĐIỀN TÊN VÀ SLOGAN WEBSITE (trước đây lấy từ config('app.name'), config('app.tagline')) <<<
 if (!defined('APP_NAME'))    define('APP_NAME', 'NHÓM 4');
-if (!defined('APP_TAGLINE')) define('APP_TAGLINE', 'Website bán sách');
+if (!defined('APP_TAGLINE')) define('APP_TAGLINE', 'Nhà sách trực tuyến');
 
 $daDangNhap = !empty($_SESSION['user_id']);
 $tenUser    = $_SESSION['fullname'] ?? ($_SESSION['username'] ?? '');
