@@ -1,6 +1,6 @@
 <?php
 require_once("../both/auth_check.php");
-$_SESSION['user_id'] = 1; $_SESSION['fullname'] = 'Đặng Công T'; $_SESSION['role'] = ROLE_ADMIN;
+
 requireRole(ROLE_ADMIN);          // chỉ quản trị viên mới vào được
 
 /* 1. HÀM HỖ TRỢ */
