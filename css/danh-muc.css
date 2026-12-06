@@ -1,358 +1,695 @@
 
 /* =====================================
-   TRANG DANH MUC SACH - CUSTOMER
+   TRANG DANH MỤC SÁCH
 ===================================== */
 
-/* Khu vực nội dung chính */
 .dm-page {
-    padding: 22px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 25px;
     color: #26364a;
+    background: #f3f7fd;
+    min-height: 100vh;
 }
 
 /* =====================================
-   BANNER DANH MUC
+   BANNER DANH MỤC
 ===================================== */
 
 .dm-banner {
-    background: linear-gradient(120deg, #1554a3, #2878d2);
-    color: #ffffff;
-    padding: 35px;
-    border-radius: 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 20px;
+
+    padding: 35px 40px;
     min-height: 180px;
-    margin-bottom: 24px;
-    box-shadow: 0 4px 12px rgba(21, 84, 163, 0.12);
+    box-sizing: border-box;
+
+    background: linear-gradient(120deg, #1554a3, #2878d2);
+    color: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(21, 84, 163, 0.15);
 }
 
 .dm-banner span {
-    font-size: 12px;
-    letter-spacing: 1px;
+    display: inline-block;
+    margin-bottom: 12px;
+    font-size: 13px;
     font-weight: 600;
-    opacity: 0.9;
+    letter-spacing: 1.5px;
+    color: #dcecff;
 }
 
 .dm-banner h1 {
-    font-family: 'Lora', serif;
-    font-size: 32px;
-    margin: 12px 0;
+    margin: 0 0 12px;
+    font-size: 34px;
+    font-weight: 700;
+    color: #ffffff;
 }
 
 .dm-banner p {
-    font-size: 15px;
     margin: 0;
+    font-size: 16px;
     line-height: 1.6;
+    color: #edf5ff;
 }
 
 .dm-banner-icon {
     font-size: 75px;
-    background: rgba(255, 255, 255, 0.15);
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-shrink: 0;
 }
 
 /* =====================================
-   KHU VUC NOI DUNG DANH MUC
+   KHU VỰC NỘI DUNG
 ===================================== */
 
 .dm-content {
-    background: #ffffff;
-    padding: 25px;
-    border-radius: 16px;
-    box-shadow: 0 3px 12px rgba(30, 70, 110, 0.06);
+    margin-top: 30px;
 }
 
 .dm-heading {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 24px;
-    gap: 12px;
+    gap: 15px;
+    margin-bottom: 22px;
 }
 
 .dm-heading h2 {
-    font-size: 21px;
-    margin: 0 0 7px;
-    color: #26364a;
+    margin: 0 0 8px;
+    color: #173b68;
+    font-size: 25px;
+    font-weight: 700;
 }
 
 .dm-heading p {
     margin: 0;
-    color: #718096;
-    font-size: 14px;
+    color: #64748b;
+    font-size: 15px;
 }
 
 .dm-total {
-    background: #eaf2ff;
+    display: inline-block;
+    padding: 9px 16px;
+    background: #e5efff;
     color: #1554a3;
-    padding: 9px 15px;
     border-radius: 20px;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     white-space: nowrap;
 }
 
 /* =====================================
-   DANH SACH THE DANH MUC
+   LƯỚI DANH MỤC VÀ DANH SÁCH SÁCH
 ===================================== */
 
 .dm-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
-}
-
-.dm-card {
-    border: 1px solid #e2eaf4;
-    border-radius: 13px;
-    padding: 22px;
-    background: #ffffff;
-    transition: all 0.25s ease;
-    display: flex;
-    flex-direction: column;
-    min-height: 230px;
-}
-
-.dm-card:hover {
-    border-color: #2878d2;
-    transform: translateY(-4px);
-    box-shadow: 0 7px 18px rgba(30, 90, 160, 0.12);
-}
-
-/* Icon danh muc */
-.dm-card-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    background: #eaf2ff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 25px;
-    margin-bottom: 15px;
-}
-
-.dm-card h3 {
-    font-size: 17px;
-    color: #174f91;
-    margin: 0 0 10px;
-}
-
-.dm-description {
-    font-size: 13px;
-    color: #718096;
-    line-height: 1.6;
-    margin: 0 0 20px;
-    flex: 1;
-}
-
-/* Phan cuoi the danh muc */
-.dm-card-bottom {
-    border-top: 1px solid #edf1f6;
-    padding-top: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-}
-
-.dm-card-bottom > span {
-    font-size: 12px;
-    color: #718096;
-}
-
-.dm-card-bottom a {
-    text-decoration: none;
-    color: #1764b5;
-    font-size: 13px;
-    font-weight: 600;
-    transition: color 0.2s;
-}
-
-.dm-card-bottom a:hover {
-    color: #0b3970;
-}
-
-/* Khong co danh muc */
-.dm-grid > p {
-    grid-column: 1 / -1;
-    padding: 35px;
-    text-align: center;
-    color: #718096;
-    background: #f7faff;
-    border-radius: 12px;
+    gap: 22px;
+    align-items: stretch;
 }
 
 /* =====================================
-   RESPONSIVE - DIEN THOAI, TABLET
+   THẺ DANH MỤC
+===================================== */
+
+.dm-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    box-sizing: border-box;
+
+    padding: 23px;
+    background: #ffffff;
+    border: 1px solid #e5edf7;
+    border-radius: 15px;
+
+    box-shadow: 0 4px 14px rgba(30, 64, 110, 0.05);
+    transition: all 0.25s ease;
+}
+
+.dm-card:hover {
+    transform: translateY(-5px);
+    border-color: #b9d5fa;
+    box-shadow: 0 9px 24px rgba(30, 64, 110, 0.12);
+}
+
+.dm-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 58px;
+    height: 58px;
+    margin-bottom: 17px;
+
+    background: #eaf2ff;
+    border-radius: 14px;
+    font-size: 30px;
+}
+
+.dm-card h3 {
+    margin: 0 0 12px;
+    color: #173b68;
+    font-size: 19px;
+    line-height: 1.4;
+}
+
+.dm-description {
+    margin: 0 0 18px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+/* =====================================
+   PHẦN CUỐI THẺ DANH MỤC
+===================================== */
+
+.dm-card-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 15px;
+    border-top: 1px solid #edf1f7;
+}
+
+.dm-book-count {
+    color: #64748b;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/* =====================================
+   KHU VỰC CHỨA HAI NÚT
+===================================== */
+
+.dm-card-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+
+/* =====================================
+   NÚT YÊU THÍCH - NHỎ GỌN
+===================================== */
+
+.dm-btn-favorite {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+
+    padding: 4px 7px !important;
+    height: 27px !important;
+    min-height: 27px !important;
+
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    color: #555;
+    border-radius: 6px;
+
+    font-size: 10px !important;
+    font-weight: 500;
+    line-height: 1 !important;
+
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.dm-btn-favorite .heart-icon {
+    font-size: 13px !important;
+    line-height: 1;
+    color: #999;
+}
+
+.dm-btn-favorite:hover {
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+.dm-btn-favorite.active {
+    background: #fff1f2;
+    border-color: #ef4444;
+    color: #e11d48;
+}
+
+.dm-btn-favorite.active .heart-icon {
+    color: #e11d48;
+}
+
+/* =====================================
+   NÚT XEM SÁCH
+===================================== */
+
+.dm-btn-view {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 90px;
+    padding: 8px 10px;
+    box-sizing: border-box;
+
+    background: #2563eb;
+    color: #fff !important;
+    text-decoration: none !important;
+    text-align: center;
+
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+
+    border-radius: 8px;
+    transition: all 0.25s ease;
+}
+
+.dm-btn-view:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+}
+
+/* =====================================
+   DANH MỤC TRỐNG
+===================================== */
+
+.dm-empty {
+    grid-column: 1 / -1;
+    padding: 45px 20px;
+    text-align: center;
+    background: #ffffff;
+    border-radius: 15px;
+    color: #64748b;
+}
+
+.dm-empty span {
+    font-size: 45px;
+}
+
+.dm-empty h3 {
+    color: #173b68;
+}
+
+/* =====================================
+   GIAO DIỆN TÌM KIẾM VÀ LỌC SÁCH
+===================================== */
+
+.dm-filter {
+    background: #ffffff;
+    padding: 25px;
+    margin: 25px 0;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+}
+
+.dm-filter h2 {
+    color: #174f91;
+    font-size: 21px;
+    margin: 0 0 20px;
+}
+
+.dm-search {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.dm-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 16px;
+    border: 1px solid #d5dfeb;
+    border-radius: 9px;
+    font-size: 14px;
+    outline: none;
+}
+
+.dm-search input:focus,
+.dm-filter-group input:focus,
+.dm-filter-group select:focus {
+    border-color: #2878d2;
+    box-shadow: 0 0 0 3px rgba(40, 120, 210, 0.1);
+}
+
+.dm-search button {
+    padding: 0 24px;
+    border: none;
+    border-radius: 9px;
+    background: #1554a3;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dm-search button:hover {
+    background: #2878d2;
+}
+
+.dm-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.dm-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dm-filter-group label {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.dm-filter-group input,
+.dm-filter-group select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid #d5dfeb;
+    border-radius: 8px;
+    background: #fff;
+    color: #334155;
+    font-size: 14px;
+    outline: none;
+}
+
+.dm-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.dm-filter-actions button {
+    padding: 11px 22px;
+    border: none;
+    border-radius: 8px;
+    background: #1554a3;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dm-filter-actions button:hover {
+    background: #2878d2;
+}
+
+.dm-filter-actions a {
+    padding: 10px 18px;
+    border: 1px solid #d5dfeb;
+    border-radius: 8px;
+    color: #475569;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.dm-filter-actions a:hover {
+    background: #f1f5f9;
+}
+
+/* =====================================
+   RESPONSIVE - TABLET
 ===================================== */
 
 @media (max-width: 1000px) {
     .dm-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .dm-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
+
+/* =====================================
+   RESPONSIVE - ĐIỆN THOẠI
+===================================== */
 
 @media (max-width: 600px) {
     .dm-page {
-        padding: 12px;
+        padding: 15px;
     }
 
     .dm-banner {
-        padding: 22px;
+        padding: 25px 20px;
+        min-height: 150px;
     }
 
     .dm-banner h1 {
         font-size: 25px;
     }
 
+    .dm-banner p {
+        font-size: 13px;
+    }
+
     .dm-banner-icon {
-        display: none;
+        font-size: 45px;
+    }
+
+    .dm-heading {
+        align-items: flex-start;
+        flex-direction: column;
     }
 
     .dm-grid {
         grid-template-columns: 1fr;
     }
 
-    .dm-content {
+    .dm-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dm-filter {
         padding: 18px;
     }
 
-    .dm-heading {
+    .dm-search {
+        flex-direction: column;
+    }
+
+    .dm-search button {
+        padding: 12px;
+    }
+
+    .dm-card-bottom {
         align-items: flex-start;
     }
 }
 
 /* =====================================
-   TRANG TRI MAU SAC BO SUNG
+   FIX GIAO DIỆN TRANG TÌM KIẾM
 ===================================== */
 
-/* Banner có thêm hiệu ứng trang trí */
-.dm-banner {
-    position: relative;
-    overflow: hidden;
-    background: linear-gradient(120deg, #124b96, #2878d2, #4199e8);
-}
-
-.dm-banner::after {
-    content: "";
-    position: absolute;
-    width: 230px;
-    height: 230px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
-    right: 100px;
-    top: -110px;
-}
-
-.dm-banner-icon {
-    position: relative;
-    z-index: 1;
-    background: linear-gradient(135deg, #ffffff40, #ffffff15);
-    border: 1px solid rgba(255,255,255,0.25);
-}
-
-/* Thêm đường màu trên đầu mỗi thẻ */
-.dm-card {
-    position: relative;
-    overflow: hidden;
-}
-
-.dm-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 5px;
-    background: #2878d2;
-}
-
-.dm-card:nth-child(4n + 1)::before {
-    background: #2878d2;
-}
-
-.dm-card:nth-child(4n + 2)::before {
-    background: #18a999;
-}
-
-.dm-card:nth-child(4n + 3)::before {
-    background: #f0a83a;
-}
-
-.dm-card:nth-child(4n)::before {
-    background: #a477d4;
-}
-
-/* Màu nền icon từng thẻ */
-.dm-card:nth-child(4n + 1) .dm-card-icon {
-    background: #e5f0ff;
-    color: #2878d2;
-}
-
-.dm-card:nth-child(4n + 2) .dm-card-icon {
-    background: #e0f7f1;
-    color: #159b83;
-}
-
-.dm-card:nth-child(4n + 3) .dm-card-icon {
-    background: #fff3dc;
-    color: #d99120;
-}
-
-.dm-card:nth-child(4n) .dm-card-icon {
-    background: #f1e9ff;
-    color: #9364c7;
-}
-
-/* Hiệu ứng thẻ khi rê chuột */
-.dm-card:hover {
-    background: #fbfdff;
-    border-color: #b5d5f7;
-    transform: translateY(-6px);
-    box-shadow: 0 10px 24px rgba(40, 100, 170, 0.14);
-}
-
-/* Nút xem sách */
-.dm-card-bottom a {
-    background: #eaf2ff;
-    padding: 8px 12px;
-    border-radius: 8px;
-    transition: all 0.2s ease;
-}
-
-.dm-card-bottom a:hover {
-    background: #1764b5;
-    color: #ffffff;
-}
-
-/* Số lượng danh mục */
-.dm-total {
-    background: linear-gradient(135deg, #e6f1ff, #dceaff);
-    border: 1px solid #c8ddfa;
-}
-
-/* Tiêu đề khu vực */
-.dm-heading h2 {
-    position: relative;
-}
-
-.dm-heading h2::after {
-    content: "";
+/* Khung tìm kiếm */
+.dm-filter {
     display: block;
-    width: 48px;
-    height: 3px;
-    background: linear-gradient(90deg, #2878d2, #18a999);
-    border-radius: 5px;
-    margin-top: 9px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 25px;
+    margin: 25px 0;
+    background: #fff;
+    border: 1px solid #e3ebf5;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
 }
 
-/* Phần cuối thẻ */
-.dm-card-bottom {
-    border-top: 1px solid #e8eef7;
+.dm-filter h2 {
+    margin: 0 0 22px;
+    color: #174f91;
+    font-size: 22px;
+}
+
+/* Form tìm kiếm */
+.dm-filter form {
+    display: block;
+    width: 100%;
+}
+
+.dm-search {
+    display: flex;
+    width: 100%;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.dm-search input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    box-sizing: border-box;
+    padding: 0 15px;
+    border: 1px solid #d5dfeb;
+    border-radius: 9px;
+    font-size: 14px;
+}
+
+.dm-search button {
+    flex-shrink: 0;
+    min-width: 110px;
+    height: 46px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 9px;
+    background: #1554a3;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Các ô lọc */
+.dm-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+.dm-filter-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 9px;
+}
+
+.dm-filter-group label {
+    display: block;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.dm-filter-group input,
+.dm-filter-group select {
+    display: block;
+    width: 100%;
+    height: 43px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1px solid #d5dfeb;
+    border-radius: 8px;
+    background: #fff;
+    color: #334155;
+    font-size: 14px;
+}
+
+/* Nút áp dụng và xóa */
+.dm-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.dm-filter-actions button {
+    min-height: 42px;
+    padding: 0 22px;
+    border: none;
+    border-radius: 8px;
+    background: #1554a3;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.dm-filter-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    box-sizing: border-box;
+    padding: 0 18px;
+    border: 1px solid #d5dfeb;
+    border-radius: 8px;
+    color: #475569;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+/* Tiêu đề kết quả */
+.dm-heading {
+    margin-bottom: 22px;
+}
+
+.dm-heading h2 {
+    color: #173b68;
+    font-size: 25px;
+    margin: 0 0 8px;
+}
+
+.dm-heading p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .dm-filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .dm-page {
+        padding: 15px;
+    }
+
+    .dm-filter {
+        padding: 18px;
+    }
+
+    .dm-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dm-search {
+        flex-direction: column;
+    }
+
+    .dm-search button {
+        width: 100%;
+    }
+
+    .dm-filter-actions {
+        flex-wrap: wrap;
+    }
+}
+/* Kích thước ảnh bìa sách trong trang tìm kiếm */
+.dm-card-image {
+    width: 100%;
+    height: 220px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    background: #f5f6fa;
+    border-radius: 10px;
+}
+
+.dm-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.dm-no-image {
+    color: #888;
+    font-size: 14px;
+    text-align: center;
 }
