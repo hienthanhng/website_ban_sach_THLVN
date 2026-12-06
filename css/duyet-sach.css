@@ -100,3 +100,20 @@
 @media (max-width: 720px) {  /* màn hình nhỏ: bớt lề */
     .ds-panel { padding: 12px; }
 }
+
+/* Trang chi tiết sách (hiện phía trên danh sách khi bấm "Xem") */
+.ds-chitiet { display: flex; gap: 24px; align-items: flex-start; }
+.ds-ct-bia { flex: 0 0 120px; text-align: center; }
+.ds-ct-bia img { width: 120px; height: 170px; object-fit: cover; border-radius: 6px; }
+.ds-ct-bia .ds-bia-trong { font-size: 64px; }
+.ds-ct-tt { flex: 1; min-width: 0; }
+.ds-ct-ten { margin: 0 0 12px; font-size: 22px; }
+.ds-ct-luoi { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; margin: 0 0 16px; font-size: 14px; }
+.ds-ct-luoi dt { color: var(--text-2); }
+.ds-ct-luoi dd { margin: 0; }
+.ds-hd-ngang { flex-direction: row; align-items: flex-start; gap: 12px; flex-wrap: wrap; justify-content: flex-start; }
+.ds-dong { color: var(--blue-600); font-weight: 700; align-self: center; }   /* liên kết "Đóng" */
+.ds-nhan.cho { background: #fff4d6; color: #8a5a00; }   /* nhãn Chờ duyệt: vàng */
+.ds-nhan.tu  { background: #fde8e8; color: #9b1c1c; }   /* nhãn Bị từ chối: đỏ */
+.ds-lydo-ct { display: block; margin-top: 3px; color: #9b1c1c; }   /* dòng lý do từ chối */
+@media (max-width: 720px) { .ds-chitiet { flex-direction: column; } .ds-ct-luoi { grid-template-columns: 1fr; } }

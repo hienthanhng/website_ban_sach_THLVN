@@ -104,3 +104,10 @@
 @media (max-width: 720px) {  /* màn hình nhỏ: bớt lề */
     .qd-panel { padding: 12px; }
 }
+
+/* Form sửa, hộp xác nhận ẩn */
+.qd-xam { background: #eef2f8; color: #33415c; border-color: #eef2f8; text-decoration: none; display: inline-block; }
+.qd-do-nen { background: #d92d20; border-color: #d92d20; color: #fff; }
+.qd-xacnhan .qd-inline { display: flex; gap: 10px; align-items: center; }
+.qd-hanhdong { display: flex; flex-wrap: nowrap; gap: 6px; justify-content: flex-end; }
+.qd-table td.r { white-space: nowrap; }
