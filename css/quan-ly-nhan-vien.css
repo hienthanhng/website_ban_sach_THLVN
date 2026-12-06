@@ -1,0 +1,101 @@
+/* CSS riêng của trang quản lý nhân viên (admin/quan-ly-nhan-vien.php) */
+
+/* Tiêu đề + nút tạo tài khoản */
+.nv-dau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }  /* tiêu đề bên trái, nút bên phải */
+.nv-title { margin: 0; font-size: 28px; }   /* tiêu đề "Quản lý nhân viên" */
+.nv-sub { margin: 4px 0 0; color: var(--text-2); }   /* dòng mô tả nhỏ */
+
+.nv-btn {   /* nút xanh (Tạo tài khoản, Tìm) */
+    display: inline-block;
+    padding: 9px 20px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--blue-600);
+    color: var(--white);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+}
+.nv-btn:hover { background: var(--blue-700); }
+
+/* Thông báo kết quả */
+.nv-tb { padding: 12px 16px; border-radius: var(--radius); font-size: 14px; }   /* khung thông báo */
+.nv-tb-ok   { background: #e3f5e9; color: #15803d; }   /* thành công: xanh lá */
+.nv-tb-loi  { background: #fde8e8; color: #9b1c1c; }   /* lỗi: đỏ */
+
+/* Tìm kiếm + lọc */
+.nv-loc {   /* khung trắng chứa ô tìm, ô chọn trạng thái, nút Tìm (xếp ngang) */
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    background: var(--white);
+    border: 1px solid #b7cdea;
+    border-radius: 12px;
+    font-size: 14px;
+}
+.nv-loc input[type="search"] { flex: 1; min-width: 220px; }
+.nv-loc input, .nv-loc select {   /* ô nhập, ô chọn: có viền, bo góc */
+    padding: 8px 12px;
+    border: 1px solid #9db8dd;
+    border-radius: var(--radius);
+    font: inherit;
+    color: var(--text);
+    background: var(--white);
+}
+.nv-xoa-loc { color: var(--blue-600); font-weight: 500; }   /* liên kết "Xóa bộ lọc" */
+
+/* Bảng nhân viên */
+.nv-panel {   /* khung trắng bo góc chứa bảng */
+    padding: 16px 20px 20px;
+    background: var(--white);
+    border: 1px solid #b7cdea;
+    border-radius: 12px;
+}
+.nv-dem { margin: 0 0 8px; color: var(--text-2); font-size: 14px; }   /* dòng "Tìm thấy N nhân viên" */
+.nv-empty { margin: 16px 0; color: var(--text-2); }    /* khi không có dữ liệu */
+.nv-cuon { overflow-x: auto; }   /* màn hình hẹp thì bảng cuộn ngang */
+
+.nv-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.nv-table th { padding: 8px 10px; border-bottom: 2px solid var(--text); text-align: left; white-space: nowrap; }   /* tiêu đề cột */
+.nv-table td { padding: 12px 10px; border-bottom: 1px solid #d3dbe8; vertical-align: top; }                          /* ô dữ liệu */
+.nv-table .r { text-align: right; }
+
+.nv-nhan {   /* nhãn trạng thái dạng viên thuốc */
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+.nv-nhan.ok   { background: #e3f5e9; color: #15803d; }   /* Hoạt động: xanh lá */
+.nv-nhan.khoa { background: #fde8e8; color: #9b1c1c; }   /* Đã khóa: đỏ */
+.nv-lydo { display: block; margin-top: 4px; color: var(--text-2); max-width: 220px; }   /* dòng lý do khóa dưới nhãn */
+
+/* Nút Khóa / Mở khóa */
+.nv-inline { margin: 0; }
+.nv-btn-nho {   /* nút nhỏ: viền xanh, nền trắng */
+    display: inline-block;
+    padding: 6px 14px;
+    border: 2px solid var(--blue-600);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--blue-600);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+}
+.nv-btn-nho:hover { background: var(--blue-50); }
+.nv-do { border-color: var(--red); color: var(--red); }   /* nút Khóa màu đỏ */
+.nv-do:hover { background: #fde8e8; }
+
+.nv-khoa { text-align: right; }   /* ô Khóa bấm vào mở ra ô nhập lý do */
+.nv-khoa summary::-webkit-details-marker { display: none; }
+.nv-form-khoa { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; text-align: left; min-width: 220px; }
+.nv-form-khoa label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500; }
+.nv-form-khoa input { padding: 7px 10px; border: 1px solid #9db8dd; border-radius: var(--radius); font: inherit; }
+
+@media (max-width: 720px) {  /* màn hình nhỏ: bớt lề */
+    .nv-panel { padding: 12px; }
+}

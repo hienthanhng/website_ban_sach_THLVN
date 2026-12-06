@@ -1,0 +1,106 @@
+/* CSS riêng của trang quản lý danh mục (admin/quan-ly-danh-muc.php). Nền admin + header đã có trong admin-chung.css */
+
+/* Tiêu đề */
+.qd-title { margin: 0; font-size: 28px; }   /* tiêu đề "Quản lý danh mục" */
+.qd-sub { margin: 4px 0 0; color: var(--text-2); }   /* dòng mô tả nhỏ */
+.qd-h2 { margin: 0 0 12px; font-size: 18px; }   /* tiêu đề khung "Thêm danh mục mới" */
+
+/* Thông báo kết quả (hiện 1 lần sau mỗi thao tác) */
+.qd-tb { padding: 12px 16px; border-radius: var(--radius); font-size: 14px; }
+.qd-tb-ok  { background: #e3f5e9; color: #15803d; }   /* thành công: xanh lá */
+.qd-tb-loi { background: #fde8e8; color: #9b1c1c; }   /* lỗi: đỏ */
+
+/* Khung trắng dùng chung (form thêm + bảng) */
+.qd-panel {
+    padding: 16px 20px 20px;
+    background: var(--white);
+    border: 1px solid #b7cdea;
+    border-radius: 12px;
+}
+
+/* Nút xanh lớn (Thêm, Tìm) */
+.qd-btn {
+    display: inline-block;
+    padding: 9px 22px;
+    border: 0; border-radius: var(--radius);
+    background: var(--blue-600); color: var(--white);
+    font: inherit; font-weight: 700; cursor: pointer;
+}
+.qd-btn:hover { background: var(--blue-700); }
+
+/* Form thêm: tên + mô tả + nút, xếp ngang */
+.qd-them { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.qd-them label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px; font-size: 14px; font-weight: 500; }
+.qd-them input,
+.qd-form-sua input {   /* các ô nhập: viền xanh nhạt, bo góc */
+    padding: 8px 12px;
+    border: 1px solid #9db8dd; border-radius: var(--radius);
+    font: inherit; color: var(--text);
+}
+
+/* Tìm kiếm + lọc */
+.qd-loc {   /* khung trắng chứa ô tìm, ô chọn trạng thái, nút Tìm */
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    background: var(--white);
+    border: 1px solid #b7cdea;
+    border-radius: 12px;
+    font-size: 14px;
+}
+.qd-loc input[type="search"] {
+    flex: 1 1 260px;
+    padding: 8px 12px;
+    border: 1px solid #9db8dd; border-radius: var(--radius);
+    font: inherit; color: var(--text);
+}
+.qd-loc select {
+    padding: 8px 12px;
+    border: 1px solid #9db8dd; border-radius: var(--radius);
+    font: inherit; color: var(--text); background: var(--white);
+}
+.qd-xoa-loc { color: var(--blue-600); font-weight: 500; }
+
+/* Bảng danh mục */
+.qd-dem { margin: 0 0 8px; color: var(--text-2); font-size: 14px; }
+.qd-empty { margin: 16px 0; color: var(--text-2); }
+.qd-cuon { overflow-x: auto; }   /* màn hình hẹp thì bảng cuộn ngang */
+
+.qd-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.qd-table th { padding: 8px 10px; border-bottom: 2px solid var(--text); text-align: left; white-space: nowrap; }
+.qd-table td { padding: 12px 10px; border-bottom: 1px solid #d3dbe8; vertical-align: top; }
+.qd-table .r { text-align: right; }
+.qd-mota { max-width: 340px; color: var(--text-2); }   /* cột mô tả: chữ xám */
+
+.qd-nhan {   /* nhãn trạng thái dạng viên thuốc */
+    display: inline-block;
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 700;
+}
+.qd-nhan.ok { background: #e3f5e9; color: #15803d; }   /* Hiển thị: xanh lá */
+.qd-nhan.an { background: #eef1f6; color: #5b6b82; }   /* Đang ẩn: xám */
+
+/* Các nút thao tác (xếp dọc, canh phải) */
+.qd-hanhdong { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.qd-inline { margin: 0; }
+.qd-btn-nho {   /* nút nhỏ: viền xanh, nền trắng */
+    display: inline-block;
+    padding: 6px 14px;
+    border: 2px solid var(--blue-600); border-radius: var(--radius);
+    background: var(--white); color: var(--blue-600);
+    font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    list-style: none;
+}
+.qd-btn-nho:hover { background: var(--blue-50); }
+.qd-dac { background: var(--blue-600); color: var(--white); }   /* nút Lưu: nền xanh */
+.qd-dac:hover { background: var(--blue-700); }
+.qd-do { border-color: var(--red); color: var(--red); }          /* nút Xóa: đỏ */
+.qd-do:hover { background: #fde8e8; }
+
+.qd-sua { text-align: right; }   /* bấm "Sửa" mở ra form chỉnh */
+.qd-sua summary::-webkit-details-marker { display: none; }
+.qd-form-sua { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; text-align: left; min-width: 250px; }
+.qd-form-sua label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500; }
+
+@media (max-width: 720px) {  /* màn hình nhỏ: bớt lề */
+    .qd-panel { padding: 12px; }
+}

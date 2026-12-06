@@ -1,0 +1,122 @@
+/* CSS riêng của trang quản lý khuyến mãi (admin/quan-ly-khuyen-mai.php). Nền admin + header đã có trong admin-chung.css */
+
+/* Tiêu đề */
+.km-title { margin: 0; font-size: 28px; }   /* tiêu đề "Quản lý khuyến mãi" */
+.km-sub { margin: 4px 0 0; color: var(--text-2); }   /* dòng mô tả nhỏ */
+.km-h2 { margin: 0 0 12px; font-size: 18px; }   /* tiêu đề khung form */
+
+/* Thông báo kết quả (hiện 1 lần sau mỗi thao tác) */
+.km-tb { padding: 12px 16px; border-radius: var(--radius); font-size: 14px; }
+.km-tb-ok  { background: #e3f5e9; color: #15803d; }   /* thành công: xanh lá */
+.km-tb-loi { background: #fde8e8; color: #9b1c1c; }   /* lỗi: đỏ */
+
+/* Khung trắng dùng chung (form + bảng) */
+.km-panel {
+    padding: 16px 20px 20px;
+    background: var(--white);
+    border: 1px solid #b7cdea;
+    border-radius: 12px;
+    scroll-margin-top: calc(var(--header-h) + 12px);   /* bấm Sửa nhảy tới form không bị header che */
+}
+
+/* Khung đỏ liệt kê lỗi nhập form */
+.km-loi {
+    margin: 0 0 12px;
+    padding: 12px 16px 12px 32px;
+    border-radius: var(--radius);
+    background: #fde8e8;
+    color: #9b1c1c;
+    font-size: 14px;
+}
+
+/* Form: lưới 4 cột, tự co lại khi màn hình hẹp */
+.km-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 16px; }
+.km-form label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 500; }
+.km-form label small { font-weight: 400; color: var(--text-2); }
+.km-form input,
+.km-form select {   /* ô nhập: viền xanh nhạt, bo góc */
+    padding: 8px 12px;
+    border: 1px solid #9db8dd; border-radius: var(--radius);
+    font: inherit; color: var(--text); background: var(--white);
+}
+.km-form input[readonly] { background: #eef1f6; color: var(--text-2); }   /* mã code khi sửa: không đổi được */
+.km-nut { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; }   /* hàng nút Thêm / Hủy */
+.km-huy { color: var(--blue-600); font-weight: 700; }
+
+/* Nút xanh lớn (Thêm, Lưu, Tìm) */
+.km-btn {
+    display: inline-block;
+    padding: 9px 22px;
+    border: 0; border-radius: var(--radius);
+    background: var(--blue-600); color: var(--white);
+    font: inherit; font-weight: 700; cursor: pointer;
+}
+.km-btn:hover { background: var(--blue-700); }
+
+/* Tab lọc */
+.km-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.km-tab {   /* một tab: viên thuốc trắng, viền xanh nhạt */
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 18px;
+    border: 1px solid #b7cdea; border-radius: 999px;
+    background: var(--white); color: var(--text-2);
+    font-weight: 700; font-size: 14px;
+}
+.km-tab:hover { background: var(--blue-50); }
+.km-tab.active { background: var(--blue-600); border-color: var(--blue-600); color: var(--white); }   /* tab đang chọn */
+.km-so { min-width: 22px; padding: 1px 8px; border-radius: 999px; background: #e5eefb; color: var(--blue-700); font-size: 12px; text-align: center; }
+.km-tab.active .km-so { background: rgba(255, 255, 255, .25); color: var(--white); }
+
+/* Ô tìm kiếm */
+.km-loc {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    background: var(--white);
+    border: 1px solid #b7cdea; border-radius: 12px;
+    font-size: 14px;
+}
+.km-loc input[type="search"] {
+    flex: 1 1 260px;
+    padding: 8px 12px;
+    border: 1px solid #9db8dd; border-radius: var(--radius);
+    font: inherit; color: var(--text);
+}
+.km-xoa-loc { color: var(--blue-600); font-weight: 500; }
+
+/* Bảng khuyến mãi */
+.km-dem { margin: 0 0 8px; color: var(--text-2); font-size: 14px; }
+.km-empty { margin: 16px 0; color: var(--text-2); }
+.km-cuon { overflow-x: auto; }   /* màn hình hẹp thì bảng cuộn ngang */
+
+.km-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.km-table th { padding: 8px 10px; border-bottom: 2px solid var(--text); text-align: left; white-space: nowrap; }
+.km-table td { padding: 12px 10px; border-bottom: 1px solid #d3dbe8; vertical-align: top; }
+.km-table .r { text-align: right; }
+.km-code { font-family: Consolas, monospace; letter-spacing: .5px; }   /* mã code chữ đều nét */
+.km-gio { white-space: nowrap; color: var(--text-2); }                  /* khoảng thời gian: 2 dòng, chữ xám */
+
+.km-nhan {   /* nhãn trạng thái dạng viên thuốc */
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.km-nhan.chay  { background: #e3f5e9; color: #15803d; }   /* Đang chạy: xanh lá */
+.km-nhan.sap   { background: #e5eefb; color: var(--blue-700); }   /* Sắp diễn ra: xanh dương */
+.km-nhan.het   { background: #fde8e8; color: #9b1c1c; }   /* Hết hạn / Hết lượt: đỏ */
+.km-nhan.ngung { background: #eef1f6; color: #5b6b82; }   /* Đã ngừng: xám */
+
+/* Các nút thao tác (xếp dọc, canh phải) */
+.km-hanhdong { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.km-inline { margin: 0; }
+.km-btn-nho {   /* nút nhỏ: viền xanh, nền trắng */
+    display: inline-block;
+    padding: 6px 14px;
+    border: 2px solid var(--blue-600); border-radius: var(--radius);
+    background: var(--white); color: var(--blue-600);
+    font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.km-btn-nho:hover { background: var(--blue-50); }
+.km-do { border-color: var(--red); color: var(--red); }   /* nút Xóa: đỏ */
+.km-do:hover { background: #fde8e8; }
+
+@media (max-width: 1099px) { .km-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 561px)  { .km-form { grid-template-columns: 1fr; } .km-panel { padding: 12px; } }

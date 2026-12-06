@@ -1,6 +1,6 @@
 <?php
 /** Header: tự đổi theo trạng thái đăng nhập (khách vãng lai / khách hàng).
- *  Mỗi trang nạp file này ở ĐẦU trang, và nạp layout/footer.php ở CUỐI trang. */
+ *  Mỗi trang nạp file này ở ĐẦU trang, và nạp layout/footer.php ở cuối trang. */
 require_once __DIR__ . "/../db.php";
 require_once __DIR__ . "/../functions.php";
 
@@ -34,6 +34,7 @@ if ($laAdmin) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=Lora:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="<?= BASE_URL ?>assets/style.css">
+  <?php if ($laAdmin): ?><link rel="stylesheet" href="<?= BASE_URL ?>css/admin-chung.css"><?php endif; ?>
 </head>
 <body>
 <header class="top">
