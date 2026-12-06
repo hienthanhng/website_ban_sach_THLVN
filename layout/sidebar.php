@@ -20,9 +20,6 @@ if ($role === ROLE_ADMIN) {
         ['customer/khuyen-mai.php','Khuyến mãi'],
         ['customer/lien-he.php',  'Liên hệ'],
     ];
-    if ($daDangNhap) {
-        $menu[] = ['both/thong-bao.php', 'Thông báo'];   // chỉ người đã đăng nhập mới thấy
-    }
 }
 
 $trangHienTai = $_SERVER['SCRIPT_NAME'];
