@@ -6,7 +6,11 @@ $daDangNhap = !empty($_SESSION['user_id']);
 
 if ($role === ROLE_ADMIN) {
     $menu = [
-        ['admin/thong-ke.php', 'Thống kê'],
+        ['admin/thong-ke.php',            'Thống kê'],
+        ['admin/duyet-sach.php',          'Duyệt sách'],
+        ['admin/quan-ly-danh-muc.php',    'Quản lý danh mục'],
+        ['admin/quan-ly-tai-khoan.php',   'Quản lý tài khoản'],
+        ['admin/quan-ly-khuyen-mai.php',  'Quản lý khuyến mãi'],
     ];
 } elseif ($role === ROLE_STAFF) {
     $menu = [
