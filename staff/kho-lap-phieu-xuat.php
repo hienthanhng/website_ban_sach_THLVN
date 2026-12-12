@@ -1,12 +1,15 @@
 <?php
 require_once __DIR__ . '/inc/du-lieu.php';
 $tieuDe = 'Lập phiếu xuất';
+$moTa = 'Xuất kho sách hỏng, thất lạc hoặc trả nhà xuất bản. Hệ thống kiểm tra tồn kho trước khi trừ.';
 
-$kq   = layKetQua('phieu_xuat');   // kết quả do xu-ly-lap-phieu-xuat.php lưu lại
-$ok   = $kq && $kq['ok'];
-$loi  = ($kq && !$kq['ok']) ? $kq['loi'] : [];
-$lyDo = $kq ? $kq['lyDo'] : '';
-$rows = $kq ? $kq['rows'] : [];
+$kq       = layKetQua('phieu_xuat');   // kết quả do xu-ly-lap-phieu-xuat.php lưu lại
+$ok       = $kq && $kq['ok'];
+$loi      = ($kq && !$kq['ok']) ? $kq['loi'] : [];
+$lyDo     = $kq ? $kq['lyDo'] : '';
+$rows     = $kq ? $kq['rows'] : [];
+// Các dòng hiển thị trong form (giữ lại dữ liệu đã nhập khi có lỗi). Mặc định chỉ 1 dòng.
+$dongForm = ($kq && !$kq['ok'] && $kq['dongForm']) ? $kq['dongForm'] : [['ma' => '', 'sl' => '']];
 require __DIR__ . '/inc/dau.php';
 ?>
         <?php if ($ok): ?>
@@ -43,21 +46,50 @@ require __DIR__ . '/inc/dau.php';
                     <div class="field"><label>Ngày xuất</label><input type="date" name="ngay" value="<?= date('Y-m-d') ?>"></div>
                 </div>
                 <table class="table-input">
-                    <thead><tr><th>Sách</th><th style="width:200px">Số lượng xuất</th></tr></thead>
-                    <tbody>
-                    <?php for ($i = 0; $i < 4; $i++): ?>
+                    <thead><tr><th>Sách</th><th style="width:200px">Số lượng xuất</th><th style="width:60px"></th></tr></thead>
+                    <tbody id="thanBang">
+                    <?php foreach ($dongForm as $df): ?>
                         <tr>
-                            <td>
-                                <select name="sach[]">
-                                    <option value="">— Chọn sách —</option>
-                                    <?php foreach ($sachs as $s): ?><option value="<?= e($s['ma']) ?>"><?= e($s['ten']) ?> (tồn: <?= (int)$s['ton'] ?>)</option><?php endforeach; ?>
-                                </select>
-                            </td>
-                            <td><input type="number" name="sl[]" min="1" placeholder="0"></td>
-                        </tr>
-                    <?php endfor; ?>
+                    <td>
+                        <select name="sach[]">
+                            <option value="">— Chọn sách —</option>
+                            <?php foreach ($sachs as $s): ?><option value="<?= e($s['ma']) ?>" <?= $df['ma'] === $s['ma'] ? 'selected' : '' ?>><?= e($s['ten']) ?> (tồn: <?= (int)$s['ton'] ?>)</option><?php endforeach; ?>
+                        </select>
+                    </td>
+                    <td><input type="number" name="sl[]" min="1" placeholder="0" value="<?= e($df['sl']) ?>"></td>
+                    <td><button type="button" class="btn-xoa" title="Xóa dòng">✕</button></td>
+                </tr>
+                    <?php endforeach; ?>
                     </tbody>
                 </table>
+                <template id="mauDong">
+                    <tr>
+                    <td>
+                        <select name="sach[]">
+                            <option value="">— Chọn sách —</option>
+                            <?php foreach ($sachs as $s): ?><option value="<?= e($s['ma']) ?>"><?= e($s['ten']) ?> (tồn: <?= (int)$s['ton'] ?>)</option><?php endforeach; ?>
+                        </select>
+                    </td>
+                    <td><input type="number" name="sl[]" min="1" placeholder="0"></td>
+                    <td><button type="button" class="btn-xoa" title="Xóa dòng">✕</button></td>
+                </tr>
+                </template>
+                <button type="button" class="btn" id="themDong" style="margin-top:12px">+ Thêm dòng</button>
+                <script>
+                    (function () {
+                    var than = document.getElementById('thanBang');
+                    var mau = document.getElementById('mauDong');
+                    document.getElementById('themDong').addEventListener('click', function () {
+                        than.appendChild(mau.content.firstElementChild.cloneNode(true));
+                    });
+                    than.addEventListener('click', function (e) {
+                        if (!e.target.classList.contains('btn-xoa')) { return; }
+                        var tr = e.target.closest('tr');
+                        if (than.rows.length > 1) { tr.remove(); }
+                        else { tr.querySelector('select').value = ''; tr.querySelector('input').value = ''; }
+                    });
+                })();
+                </script>
                 <div class="row-actions">
                     <button class="btn fill" type="submit">Xác nhận xuất</button>
                     <a class="btn gray" href="trang-chu.php">Hủy</a>
