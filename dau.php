@@ -3,7 +3,7 @@
 require_once __DIR__ . '/du-lieu.php';
 
 $trangHienTai = basename($_SERVER['PHP_SELF']);
-$nhanVien = ['ten' => 'Nguyễn Văn A', 'vaiTro' => 'Nhân viên', 'chuCai' => 'NV'];
+$nhanVien = ['ten' => 'Nguyễn Thị Tú Quyên', 'vaiTro' => 'Nhân viên', 'chuCai' => 'TQ'];
 
 // Menu: tên nhóm => [tên chức năng => tên file]. Mục dấu '#' là trang chưa làm.
 $menu = [

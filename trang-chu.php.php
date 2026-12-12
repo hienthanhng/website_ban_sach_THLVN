@@ -8,7 +8,7 @@
 function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }   // chống lỗi hiển thị / XSS
 function tien($n) { return number_format($n, 0, ',', '.') . 'đ'; }              // 320000 -> 320.000đ
 
-$nhanVien = ['ten' => 'Nguyễn Văn A', 'vaiTro' => 'Nhân viên', 'chuCai' => 'NV'];
+$nhanVien = ['ten' => 'Nguyễn Thị Tú Quyên', 'vaiTro' => 'Nhân viên', 'chuCai' => 'TQ'];
 
 // Menu bên trái: tên nhóm => danh sách chức năng
 $menu = [
