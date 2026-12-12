@@ -47,8 +47,8 @@ include("../layout/header.php");
                     <tr><th>ISBN</th><td><?= e($s['ISBN'] ?? '') ?></td></tr>
                     <tr><th>Danh mục</th><td><?= e($s['TenDanhMuc']) ?></td></tr>
                     <tr><th>Giá bán</th><td><?= e(dinhDangTien($s['GiaBan'])) ?></td></tr>
-                    <tr><th>Tồn kho</th><td><?= (int)$s['SoLuongTon'] ?></td></tr>
-                    <tr><th>Trạng thái bán</th><td><?= e($nhanBan[$s['TrangThai']] ?? $s['TrangThai']) ?></td></tr>
+                    <tr><th>Tồn kho (số lượng nhập)</th><td><?= (int)$s['SoLuongTon'] ?></td></tr>
+                    <tr><th>Trạng thái bán</th><td><?php if ($s['TrangThaiDuyet'] === 'da duyet'): ?><?= e($nhanBan[$s['TrangThai']] ?? $s['TrangThai']) ?><?php else: ?>Chưa bán <span class="ad-note">(sách chưa được duyệt nên khách hàng chưa thấy)</span><?php endif; ?></td></tr>
                     <tr><th>Ngày tạo</th><td><?= e(date('d/m/Y H:i', strtotime($s['NgayTao']))) ?></td></tr>
                     <tr><th>Đánh giá</th><td><?= (int)$s['SoDanhGia'] > 0
                         ? e(number_format((float)$s['SaoTB'], 1)) . ' / 5 (' . (int)$s['SoDanhGia'] . ' lượt)'

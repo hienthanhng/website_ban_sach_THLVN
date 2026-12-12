@@ -82,6 +82,7 @@ include("../layout/header.php");
     <main class="main">
         <h1 class="tk-title">Quản lý tài khoản</h1>
         <p class="tk-sub">Khóa hoặc mở khóa tài khoản người dùng</p>
+        <p><a class="ad-btn" href="<?= BASE_URL ?>both/signup.php">+ Tạo tài khoản mới (nhân viên, quản trị viên, khách hàng)</a></p>
 
         <?php if ($tb): ?><div class="ad-flash <?= e($tb[0]) ?>" role="alert"><?= e($tb[1]) ?></div><?php endif; ?>
 
