@@ -1,0 +1,61 @@
+/* TRANG CHI TIẾT SÁCH - customer/chi-tiet-sach.php */
+.ct-box { background:#fff; border-radius:16px; padding:24px; box-shadow:0 3px 12px rgba(30,70,110,.06); color:#26364a; }
+.ct-box h2 { font-size:19px; margin:0 0 14px; }
+.ct-main { display:grid; grid-template-columns:300px 1fr; gap:28px; }
+.ct-cover img { width:100%; max-height:420px; object-fit:contain; border-radius:12px; background:#f7faff; }
+.ct-noimg { height:340px; display:flex; align-items:center; justify-content:center; font-size:90px; background:#eaf2ff; border-radius:12px; }
+.ct-info h1 { font-family:'Lora',serif; font-size:28px; margin:0 0 10px; color:#174f91; }
+.ct-rating { font-size:14px; margin-bottom:12px; }
+.ct-stars { color:#f0a83a; letter-spacing:2px; margin-right:6px; }
+.ct-muted { color:#718096; }
+.ct-price { font-size:30px; font-weight:700; color:#d93025; margin-bottom:16px; }
+.ct-table { border-collapse:collapse; margin-bottom:18px; font-size:14px; }
+.ct-table th { text-align:left; color:#718096; font-weight:500; padding:7px 24px 7px 0; white-space:nowrap; }
+.ct-table td { padding:7px 0; }
+.ct-table a { color:#1764b5; }
+.ct-tag { padding:3px 10px; border-radius:12px; font-size:12px; font-weight:700; }
+.ct-tag.ok { background:#e0f7f1; color:#159b83; }
+.ct-tag.het { background:#fde8e6; color:#d93025; }
+.ct-btn { display:inline-block; padding:11px 22px; border:0; border-radius:8px; background:#1e6fd9; color:#fff; font-weight:700; font-size:14px; }
+.ct-btn:hover { background:#1859b0; }
+.ct-btn[disabled], .ct-buy input[disabled] { background:#c9d3df; color:#fff; cursor:not-allowed; }
+.ct-note { font-size:13px; color:#718096; margin:10px 0 0; }
+.ct-note a { color:#1764b5; text-decoration:underline; }
+.ct-desc { line-height:1.7; margin:0; }
+.ct-review { padding:14px 0; border-top:1px solid #edf1f6; }
+.ct-review:first-of-type { border-top:0; }
+.ct-review-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.ct-review-head small { color:#718096; }
+.ct-review p { margin:6px 0 0; line-height:1.6; }
+.ct-empty { text-align:center; padding:40px; }
+.ct-flash { padding:12px 16px; border-radius:10px; font-size:14px; }
+.ct-flash.ok { background:#e0f7f1; color:#0e6b5a; }
+.ct-flash.loi { background:#fde8e6; color:#a5221a; }
+@media (max-width:800px) { .ct-main { grid-template-columns:1fr; } .ct-noimg { height:220px; } }
+
+/* Khu mua hàng */
+.ct-buy { display:flex; flex-direction:column; gap:14px; }
+.ct-buy-row { display:flex; align-items:center; gap:14px; }
+.ct-buy-row label { font-size:14px; font-weight:600; }
+.ct-qty { display:inline-flex; align-items:stretch; }
+.ct-qty input { width:64px; text-align:center; border:1px solid #cfe0f7; border-left:0; border-right:0; font:inherit; font-size:16px; font-weight:600; -moz-appearance:textfield; }
+.ct-qty input::-webkit-outer-spin-button, .ct-qty input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+.ct-qty-btn { width:42px; height:42px; border:0; color:#fff; font-size:22px; font-weight:700; line-height:1; }
+.ct-qty-btn.minus { background:#d93025; border-radius:8px 0 0 8px; }
+.ct-qty-btn.minus:hover { background:#b3261e; }
+.ct-qty-btn.plus  { background:#2e9e4f; border-radius:0 8px 8px 0; }
+.ct-qty-btn.plus:hover  { background:#247d3d; }
+.ct-qty-btn[disabled] { background:#c9d3df; cursor:not-allowed; }
+.ct-qty input[disabled] { background:#f0f3f7; }
+.ct-actions { display:flex; gap:12px; flex-wrap:wrap; }
+.ct-btn-outline { background:#fff; color:#1e6fd9; border:2px solid #1e6fd9; }
+.ct-btn-outline:hover { background:#eaf3ff; }
+.ct-btn-outline[disabled] { background:#c9d3df; color:#fff; border-color:#c9d3df; }
+
+/* Sản phẩm cùng loại */
+.ct-related.dm-grid { grid-template-columns:repeat(4, minmax(0,1fr)); }
+.ct-related .dm-card { min-height:0; padding:16px; }
+.ct-related .dm-card h3 { font-size:15px; }
+.ct-rel-price { color:#d93025; }
+@media (max-width:1000px) { .ct-related.dm-grid { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+@media (max-width:600px)  { .ct-related.dm-grid { grid-template-columns:1fr; } }

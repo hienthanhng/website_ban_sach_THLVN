@@ -1,12 +1,9 @@
-
 <?php
-// Trang danh mục dành cho khách hàng
+// Trang khách ghé thăm xem được -> KHÔNG gọi checkSession().
 include("../layout/header.php");
 
-// =====================================
-// 1. LẤY DANH SÁCH DANH MỤC VÀ SỐ LƯỢNG SÁCH
-// =====================================
-$sql = "SELECT
+// Lấy danh sách danh mục và số lượng sách trong từng danh mục
+$sql = "SELECT 
             d.MaDanhMuc,
             d.TenDanhMuc,
             d.MoTa,
@@ -21,63 +18,37 @@ $sql = "SELECT
         ORDER BY d.TenDanhMuc ASC";
 
 $result = $conn->query($sql);
-
-// =====================================
-// 2. BIỂU TƯỢNG DANH MỤC
-// =====================================
-$icons = [
-    'Công nghệ thông tin' => '💻',
-    'Văn học' => '📚',
-    'Kinh tế - Quản trị' => '📈',
-    'Kỹ năng sống' => '🌱',
-    'Ngoại ngữ' => '🌍',
-    'Giáo dục - Học tập' => '🎓',
-    'Khoa học - Kỹ thuật' => '🔬',
-    'Y học - Sức khỏe' => '🩺'
-];
 ?>
 
-<!-- CSS DANH MỤC -->
-<link rel="stylesheet"
-      href="<?= BASE_URL ?>css/danh-muc.css?v=2">
+<link rel="stylesheet" href="<?= BASE_URL ?>css/danh-muc.css">
 
+<?php
+$breadcrumb = [
+    ['Trang chủ', 'trangchu.php'],
+    ['Danh mục', null],
+];
+?>
 <div class="layout">
-
     <?php include("../layout/sidebar.php"); ?>
 
     <main class="main">
-
+        <?php include("../layout/breadcrumb.php"); ?>
         <div class="dm-page">
 
-            <!-- BANNER -->
             <div class="dm-banner">
-
                 <div>
                     <span>NHÀ SÁCH TRỰC TUYẾN</span>
-
                     <h1>Danh mục sách</h1>
-
-                    <p>
-                        Khám phá những cuốn sách theo thể loại yêu thích của bạn.
-                    </p>
+                    <p>Khám phá những cuốn sách theo thể loại yêu thích của bạn.</p>
                 </div>
-
                 <div class="dm-banner-icon">📚</div>
-
             </div>
 
-
-            <!-- NỘI DUNG DANH MỤC -->
             <section class="dm-content">
-
                 <div class="dm-heading">
-
                     <div>
                         <h2>Khám phá theo thể loại</h2>
-
-                        <p>
-                            Lựa chọn danh mục để tìm kiếm sách.
-                        </p>
+                        <p>Lựa chọn danh mục để tìm kiếm sách.</p>
                     </div>
 
                     <?php if ($result): ?>
@@ -85,98 +56,37 @@ $icons = [
                             <?= $result->num_rows ?> danh mục
                         </span>
                     <?php endif; ?>
-
                 </div>
 
-
-                <!-- DANH SÁCH CÁC DANH MỤC -->
                 <div class="dm-grid">
-
                     <?php if ($result && $result->num_rows > 0): ?>
 
                         <?php while ($dm = $result->fetch_assoc()): ?>
+                            <a class="dm-card"
+                               href="<?= BASE_URL ?>customer/tim-kiem.php?the_loai=<?= (int)$dm['MaDanhMuc'] ?>">
+                                <div class="dm-card-icon">📖</div>
 
-                            <div class="dm-card">
+                                <h3><?= e($dm['TenDanhMuc']) ?></h3>
 
-                                <!-- BIỂU TƯỢNG -->
-                                <div class="dm-card-icon">
-                                    <?= $icons[$dm['TenDanhMuc']] ?? '📖' ?>
-                                </div>
-
-
-                                <!-- TÊN DANH MỤC -->
-                                <h3>
-                                    <?= e($dm['TenDanhMuc']) ?>
-                                </h3>
-
-
-                                <!-- MÔ TẢ -->
                                 <p class="dm-description">
-                                    <?= e(
-                                        $dm['MoTa']
-                                        ?: 'Khám phá những cuốn sách thuộc thể loại này.'
-                                    ) ?>
+                                    <?= e($dm['MoTa'] ?: 'Khám phá những cuốn sách thuộc thể loại này.') ?>
                                 </p>
 
-
-                                <!-- SỐ LƯỢNG VÀ NÚT CHỨC NĂNG -->
                                 <div class="dm-card-bottom">
-
-                                    <span class="dm-book-count">
-                                        <?= (int)$dm['SoLuongSach'] ?> cuốn sách
-                                    </span>
-
-                                    <div class="dm-card-actions">
-
-                                        <button
-                                            type="button"
-                                            class="dm-btn-favorite"
-                                            onclick="
-                                                this.classList.toggle('active');
-                                                const icon = this.querySelector('.heart-icon');
-                                                icon.textContent = this.classList.contains('active') ? '♥' : '♡';
-                                                this.setAttribute('aria-pressed', this.classList.contains('active'));
-                                            "
-                                            aria-pressed="false"
-                                        >
-                                            <span class="heart-icon">♡</span>
-                                            Yêu thích
-                                        </button>
-
-
-                                        <a
-                                            class="dm-btn-view"
-                                            href="<?= BASE_URL ?>customer/tim-kiem.php?the_loai=<?= (int)$dm['MaDanhMuc'] ?>"
-                                        >
-                                            Xem sách
-                                        </a>
-
-                                    </div>
-
+                                    <span><?= (int)$dm['SoLuongSach'] ?> cuốn sách</span>
+                                    <span class="dm-arrow">→</span>
                                 </div>
-
-                            </div>
-
+                            </a>
                         <?php endwhile; ?>
 
                     <?php else: ?>
-
-                        <div class="dm-empty">
-                            <span>📚</span>
-                            <h3>Chưa có danh mục sách</h3>
-                            <p>Hiện chưa có danh mục nào được hiển thị.</p>
-                        </div>
-
+                        <p>Hiện chưa có danh mục sách nào.</p>
                     <?php endif; ?>
-
                 </div>
-
             </section>
 
         </div>
-
     </main>
-
 </div>
 
 <?php include("../layout/footer.php"); ?>

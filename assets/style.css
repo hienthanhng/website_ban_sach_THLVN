@@ -288,3 +288,44 @@ button { font-family: inherit; cursor: pointer; }
   font-size: 13px;
   color: var(--text-2);
 }
+
+/* Footer có khối liên hệ (chỉ trang chủ bật bằng $footerLienHe = true) */
+.site-footer {
+  margin-top: 24px;
+  background: var(--blue-900);
+  color: #d6e6fb;
+  font-size: 14px;
+}
+.sf-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px 24px;
+  display: grid;
+  grid-template-columns: 1.2fr 1.8fr;
+  gap: 32px;
+}
+.site-footer h3 { margin: 0 0 8px; font: 700 20px 'Lora', serif; color: var(--white); }
+.site-footer h4 { margin: 0 0 12px; font-size: 15px; color: var(--white); }
+.site-footer p  { margin: 0 0 16px; line-height: 1.6; }
+.sf-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.sf-list li { display: flex; gap: 10px; line-height: 1.5; }
+.sf-list a:hover { color: var(--white); text-decoration: underline; }
+.sf-btn {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  background: var(--blue-600);
+  color: var(--white);
+  font-weight: 700;
+}
+.sf-btn:hover { background: var(--blue-700); }
+.sf-copy {
+  padding: 14px 24px;
+  text-align: center;
+  font-size: 13px;
+  border-top: 1px solid rgba(255, 255, 255, .12);
+}
+@media (max-width: 800px) {
+  .sf-inner { grid-template-columns: 1fr; gap: 20px; padding: 24px 16px 16px; }
+}
+
