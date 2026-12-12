@@ -1,0 +1,198 @@
+<?php
+// Các hàm dùng chung. Thêm hàm mới vào cuối file này.
+
+// 125000 -> "125.000 đ"
+function dinhDangTien($so)
+{
+    return number_format((float)$so, 0, ',', '.') . " đ";
+}
+
+// Escape dữ liệu trước khi in ra HTML (tránh lỗi XSS)
+// (Dùng chung cho cả trang nhân viên - KHÔNG khai báo lại hàm e() ở chỗ khác)
+function e($text)
+{
+    return htmlspecialchars((string)$text, ENT_QUOTES, 'UTF-8');
+}
+
+/* ===== Các hàm dùng cho trang nhân viên ===== */
+
+// 320000 -> 320.000đ
+function tien($n) { return number_format((int)$n, 0, ',', '.') . 'đ'; }
+
+// Tìm 1 phần tử trong mảng theo khóa 'ma'
+function timTheoMa($ds, $ma) {
+    foreach ($ds as $x) { if ($x['ma'] === $ma) { return $x; } }
+    return null;
+}
+
+// Trạng thái tồn kho: [màu badge, chữ]
+function trangThaiKho($ton, $nguong) {
+    if ($ton == 0) { return ['danger', 'Hết hàng']; }
+    if ($ton <= $nguong) { return ['warn', 'Sắp hết']; }
+    return ['ok', 'Còn hàng'];
+}
+
+// "2026-12-03 14:20:00" -> "03/12/2026"
+function dinhDangNgay($datetime)
+{
+    $t = strtotime((string)$datetime);
+    return $t ? date('d/m/Y', $t) : '';
+}
+
+// Trạng thái đơn hàng trong CSDL (ENUM) -> mã dùng trong giao diện nhân viên
+function trangThaiDonUi($trangThaiDb)
+{
+    $map = [
+        'cho xac nhan' => 'cho',
+        'da xac nhan'  => 'daxacnhan',
+        'dang giao'    => 'danggiao',
+        'hoan thanh'   => 'hoanthanh',
+        'da huy'       => 'dahuy',
+    ];
+    return isset($map[$trangThaiDb]) ? $map[$trangThaiDb] : $trangThaiDb;
+}
+
+// Chữ cái đầu của tên: "Nguyễn Lữ Lan Anh" -> "LA" (tối đa 2 chữ cái cuối)
+function chuCaiDau($hoTen)
+{
+    $tu = preg_split('/\s+/u', trim((string)$hoTen), -1, PREG_SPLIT_NO_EMPTY);
+    $tu = array_slice($tu, -2);
+    $s = '';
+    foreach ($tu as $t) { $s .= mb_strtoupper(mb_substr($t, 0, 1)); }
+    return $s !== '' ? $s : 'NV';
+}
+
+/* ===== CSRF cho form POST của nhân viên ===== */
+function csrfToken()
+{
+    if (empty($_SESSION['csrf_staff'])) { $_SESSION['csrf_staff'] = bin2hex(random_bytes(32)); }
+    return $_SESSION['csrf_staff'];
+}
+function csrfField()
+{
+    return '<input type="hidden" name="csrf_staff" value="' . e(csrfToken()) . '">';
+}
+function csrfKiemTra()
+{
+    $gui = isset($_POST['csrf_staff']) && is_string($_POST['csrf_staff']) ? $_POST['csrf_staff'] : '';
+    return $gui !== '' && !empty($_SESSION['csrf_staff']) && hash_equals($_SESSION['csrf_staff'], $gui);
+}
+
+/* ===== Hàm xử lý theo biểu đồ lớp điều khiển trong báo cáo (không đụng CSDL) ===== */
+
+// CtrlTimsach::timsach(tuKhoa) - tìm theo tên, tác giả hoặc mã sách
+function timsach($sachs, $tuKhoa)
+{
+    $tuKhoa = trim((string)$tuKhoa);
+    $kq = [];
+    if ($tuKhoa === '') { return $kq; }
+    foreach ($sachs as $b) {
+        if (mb_stripos($b['ten'], $tuKhoa) !== false || mb_stripos($b['tacGia'], $tuKhoa) !== false || mb_stripos($b['ma'], $tuKhoa) !== false) { $kq[] = $b; }
+    }
+    return $kq;
+}
+
+// CtrlXemTonKho::locTonKho(trangThai) - 'het' | 'sap' | 'tat-ca'
+function locTonKho($sachs, $trangThai, $nguong)
+{
+    return array_filter($sachs, function ($s) use ($trangThai, $nguong) {
+        if ($trangThai === 'het') { return $s['ton'] == 0; }
+        if ($trangThai === 'sap') { return $s['ton'] > 0 && $s['ton'] <= $nguong; }
+        return true;
+    });
+}
+
+// CtrlXemDonDaXacNhan::timDonDaXacNhan(boLoc) - lọc theo mã đơn hoặc tên khách
+function timDonDaXacNhan($donHangs, $boLoc)
+{
+    $boLoc = trim((string)$boLoc);
+    return array_values(array_filter($donHangs, function ($d) use ($boLoc) {
+        if ($d['trangThai'] !== 'daxacnhan') { return false; }
+        return $boLoc === '' || mb_stripos($d['ma'], $boLoc) !== false || mb_stripos($d['khach'], $boLoc) !== false;
+    }));
+}
+
+// CtrlTraCuuKhachHang::traCuuKhachHang(tuKhoa) - theo tên hoặc số điện thoại
+function traCuuKhachHang($khachHangs, $tuKhoa)
+{
+    $tuKhoa = trim((string)$tuKhoa);
+    $kq = [];
+    if ($tuKhoa === '') { return $kq; }
+    foreach ($khachHangs as $k) {
+        if (mb_stripos($k['ten'], $tuKhoa) !== false || strpos($k['sdt'], $tuKhoa) !== false) { $kq[] = $k; }
+    }
+    return $kq;
+}
+
+// CtrlXacNhanDon::kiemTraDieuKien() - trả về mảng lý do không đủ điều kiện (rỗng = đủ điều kiện)
+function kiemTraDieuKien($don, $sachs)
+{
+    $lyDo = [];
+    foreach ($don['items'] as $it) {
+        $s = timTheoMa($sachs, $it['ma']);
+        if (!$s || $s['ton'] < $it['sl']) {
+            $lyDo[] = 'Sách "' . ($s ? $s['ten'] : $it['ma']) . '" không đủ tồn kho (cần ' . $it['sl'] . ', còn ' . ($s ? $s['ton'] : 0) . ').';
+        }
+    }
+    if (trim($don['sdt']) === '' || trim($don['diaChi']) === '') { $lyDo[] = 'Thiếu thông tin liên hệ của khách hàng.'; }
+    return $lyDo;
+}
+
+// CtrlThemSach / CtrlSuaSach::kiemTraHopLe() - trả về mảng lỗi. $v: ten, tacGia, gia, moTa
+function kiemTraHopLe($v, $batBuocMoTa = true)
+{
+    $loi = [];
+    if ($v['ten'] === '')    { $loi[] = 'Vui lòng nhập tên sách.'; }
+    if ($v['tacGia'] === '') { $loi[] = 'Vui lòng nhập tác giả.'; }
+    if (!ctype_digit($v['gia']) || (int)$v['gia'] <= 0) { $loi[] = 'Giá bán phải là số nguyên lớn hơn 0 (đơn vị: đồng).'; }
+    if ($batBuocMoTa && $v['moTa'] === '') { $loi[] = 'Vui lòng nhập mô tả sách.'; }
+    return $loi;
+}
+
+// CtrlKhoaTaiKhoan::kiemTraLyDo() - bắt buộc có lý do khóa
+function kiemTraLyDo($lyDo)
+{
+    return trim((string)$lyDo) !== '';
+}
+
+// CtrlLapPhieuXuat::kiemTraTonKho() - số xuất không vượt tồn kho
+function kiemTraTonKho($sach, $soLuongXuat)
+{
+    return $sach && (int)$soLuongXuat <= (int)$sach['ton'];
+}
+
+// CtrlLapPhieuKiemKe::tinhChenhLech() - [maSach => thực tế - hệ thống]
+function tinhChenhLech($sachs, $thuc)
+{
+    $cl = [];
+    foreach ($sachs as $s) { $cl[$s['ma']] = (isset($thuc[$s['ma']]) ? $thuc[$s['ma']] : 0) - $s['ton']; }
+    return $cl;
+}
+
+/* ===== Hỗ trợ cho các file xu-ly-*.php (xử lý POST rồi chuyển hướng) ===== */
+
+// Lấy 1 giá trị chuỗi từ $_POST (đã trim), không có thì trả về ''
+function layPost($khoa)
+{
+    return (isset($_POST[$khoa]) && is_string($_POST[$khoa])) ? trim($_POST[$khoa]) : '';
+}
+
+// Chuyển hướng rồi dừng
+function chuyenHuong($url)
+{
+    header('Location: ' . $url);
+    exit();
+}
+
+// File xu-ly-*.php lưu kết quả vào session, trang hiển thị đọc ra đúng 1 lần
+function luuKetQua($khoa, $duLieu)
+{
+    $_SESSION['kq_' . $khoa] = $duLieu;
+}
+function layKetQua($khoa)
+{
+    $k = 'kq_' . $khoa;
+    $r = isset($_SESSION[$k]) ? $_SESSION[$k] : null;
+    unset($_SESSION[$k]);
+    return $r;
+}

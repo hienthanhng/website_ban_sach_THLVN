@@ -1,0 +1,441 @@
+<?php
+/* ============================================================
+   LỚP DỮ LIỆU CỦA TRANG NHÂN VIÊN (đọc/ghi CSDL website_ban_sach)
+   - Nạp db.php (kết nối $conn), functions.php (hàm dùng chung), kiểm tra quyền nhân viên.
+   - Các hàm lay...()   : SELECT, trả về mảng cùng dạng với dữ liệu mẫu cũ ('ma', 'ten', ...).
+   - Các hàm ghi (xacNhanDon, themSach, phieuNhap...): trả về null nếu thành công,
+     hoặc chuỗi thông báo lỗi nếu thất bại.
+   - Mọi câu SQL đều dùng prepared statement.
+   Tìm db.php ở thư mục cha: chạy được cả khi file nằm ở gốc dự án lẫn trong staff/.
+   ============================================================ */
+$gocDuAn = is_file(dirname(__DIR__) . '/db.php') ? dirname(__DIR__) : dirname(__DIR__, 2);
+define('GOC_DU_AN', $gocDuAn);
+
+require_once GOC_DU_AN . '/db.php';              // tạo $conn (mysqli) + session
+require_once GOC_DU_AN . '/functions.php';
+require_once GOC_DU_AN . '/both/auth_check.php';
+
+requireRole(ROLE_STAFF);                         // chỉ nhân viên mới vào được
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);   // lỗi SQL -> ngoại lệ
+
+// Form POST nào cũng phải có token CSRF (xem csrfField() trong functions.php)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrfKiemTra()) {
+    http_response_code(403);
+    die('Phiên làm việc không hợp lệ hoặc đã hết hạn. Vui lòng tải lại trang và thử lại.');
+}
+
+// Đặt true khi cần xem lỗi SQL chi tiết ngay trên trang (chỉ bật lúc sửa lỗi, không bật khi nộp/triển khai)
+if (!defined('STAFF_DEBUG')) { define('STAFF_DEBUG', false); }
+
+$NGUONG = 5;   // tồn kho <= 5 là "sắp hết" (nhóm có thể đổi con số này)
+
+/* ---------- Hàm truy vấn dùng chung ---------- */
+
+// SELECT -> mảng các dòng
+function truyVan($conn, $sql, $types = '', $params = [])
+{
+    $stmt = $conn->prepare($sql);
+    if ($types !== '') { $stmt->bind_param($types, ...$params); }
+    $stmt->execute();
+    $kq = $stmt->get_result();
+    $rows = $kq ? $kq->fetch_all(MYSQLI_ASSOC) : [];
+    $stmt->close();
+    return $rows;
+}
+
+// INSERT/UPDATE/DELETE -> số dòng bị ảnh hưởng
+function thucThi($conn, $sql, $types = '', $params = [])
+{
+    $stmt = $conn->prepare($sql);
+    if ($types !== '') { $stmt->bind_param($types, ...$params); }
+    $stmt->execute();
+    $n = $stmt->affected_rows;
+    $stmt->close();
+    return $n;
+}
+
+// Chạy $viec trong 1 transaction. $viec trả về null (thành công) hoặc chuỗi lỗi (rollback).
+function trongGiaoDich($conn, callable $viec)
+{
+    $conn->begin_transaction();
+    try {
+        $loi = $viec();
+        if ($loi !== null) { $conn->rollback(); return $loi; }
+        $conn->commit();
+        return null;
+    } catch (Throwable $ex) {
+        $conn->rollback();
+        error_log('[staff] ' . $ex->getMessage());
+        return 'Lỗi hệ thống khi lưu dữ liệu, vui lòng thử lại.' . (STAFF_DEBUG ? ' [' . $ex->getMessage() . ']' : '');
+    }
+}
+
+/* ---------- ĐỌC DỮ LIỆU ---------- */
+
+function layNhanVien($conn)
+{
+    $r = truyVan($conn, "SELECT HoTen FROM NhanVien WHERE MaNhanVien = ?", 'i', [(int)$_SESSION['user_id']]);
+    $ten = $r ? $r[0]['HoTen'] : (isset($_SESSION['fullname']) ? $_SESSION['fullname'] : 'Nhân viên');
+    // coHoSo = false: tài khoản có vai trò nhân viên nhưng chưa có dòng trong bảng NhanVien
+    return ['ma' => (int)$_SESSION['user_id'], 'ten' => $ten, 'vaiTro' => 'Nhân viên', 'chuCai' => chuCaiDau($ten), 'coHoSo' => (bool)$r];
+}
+
+function layDanhsachSach($conn)
+{
+    $out = [];
+    $rows = truyVan($conn, "SELECT MaSach, TenSach, TacGia, GiaBan, SoLuongTon, MoTa, TrangThai, TrangThaiDuyet
+                              FROM Sach ORDER BY MaSach");
+    foreach ($rows as $r) {
+        $out[] = [
+            'ma' => (string)$r['MaSach'], 'ten' => $r['TenSach'], 'tacGia' => (string)$r['TacGia'],
+            'gia' => (int)$r['GiaBan'], 'ton' => (int)$r['SoLuongTon'], 'moTa' => (string)$r['MoTa'],
+            'trangThai' => $r['TrangThai'], 'duyet' => $r['TrangThaiDuyet'],
+        ];
+    }
+    return $out;
+}
+
+function layDanhMucs($conn)
+{
+    return truyVan($conn, "SELECT MaDanhMuc, TenDanhMuc FROM DanhMuc ORDER BY TenDanhMuc");
+}
+
+function layDonHangs($conn)
+{
+    $out = [];
+    $rows = truyVan($conn, "SELECT d.MaDonHang, d.NgayDat, d.TrangThai, d.SoDienThoaiNhan, d.DiaChiGiao,
+                                   d.MaKhachHang, k.HoTen
+                              FROM DonHang d JOIN KhachHang k ON k.MaKhachHang = d.MaKhachHang
+                             ORDER BY d.NgayDat DESC, d.MaDonHang DESC");
+    foreach ($rows as $r) {
+        $out[$r['MaDonHang']] = [
+            'ma' => (string)$r['MaDonHang'], 'khach' => $r['HoTen'], 'maKhach' => (string)$r['MaKhachHang'],
+            'sdt' => (string)$r['SoDienThoaiNhan'], 'diaChi' => (string)$r['DiaChiGiao'],
+            'ngay' => dinhDangNgay($r['NgayDat']), 'trangThai' => trangThaiDonUi($r['TrangThai']), 'items' => [],
+        ];
+    }
+    foreach (truyVan($conn, "SELECT MaDonHang, MaSach, SoLuong, DonGia FROM ChiTietDonHang ORDER BY MaSach") as $c) {
+        if (isset($out[$c['MaDonHang']])) {
+            $out[$c['MaDonHang']]['items'][] = ['ma' => (string)$c['MaSach'], 'sl' => (int)$c['SoLuong'], 'gia' => (int)$c['DonGia']];
+        }
+    }
+    return array_values($out);
+}
+
+function layKhachHangs($conn)
+{
+    $out = [];
+    $rows = truyVan($conn, "SELECT k.MaKhachHang, k.HoTen, k.SoDienThoai, t.Email, t.TrangThai, t.LyDoKhoa
+                              FROM KhachHang k JOIN TaiKhoan t ON t.MaTaiKhoan = k.MaKhachHang
+                             ORDER BY k.MaKhachHang");
+    foreach ($rows as $r) {
+        $out[] = [
+            'ma' => (string)$r['MaKhachHang'], 'ten' => $r['HoTen'], 'sdt' => (string)$r['SoDienThoai'],
+            'email' => $r['Email'], 'khoa' => ($r['TrangThai'] === 'bi khoa'), 'lyDoKhoa' => (string)$r['LyDoKhoa'],
+        ];
+    }
+    return $out;
+}
+
+// Yêu cầu đổi/trả đang chờ duyệt
+function layDoiTras($conn)
+{
+    $out = [];
+    $rows = truyVan($conn, "SELECT y.MaYeuCauDoiTra, y.MaDonHang, y.LoaiYeuCau, y.LyDo, y.NgayTao, k.HoTen
+                              FROM YeuCauDoiTra y
+                              JOIN DonHang d ON d.MaDonHang = y.MaDonHang
+                              JOIN KhachHang k ON k.MaKhachHang = d.MaKhachHang
+                             WHERE y.TrangThai = 'cho duyet' ORDER BY y.NgayTao DESC");
+    foreach ($rows as $r) {
+        $out[$r['MaYeuCauDoiTra']] = [
+            'ma' => (string)$r['MaYeuCauDoiTra'], 'donHang' => (string)$r['MaDonHang'], 'khach' => $r['HoTen'],
+            'ngay' => dinhDangNgay($r['NgayTao']), 'lyDo' => $r['LyDo'],
+            'loai' => ($r['LoaiYeuCau'] === 'doi hang' ? 'Đổi hàng' : 'Trả hàng'),
+            'sach' => '', 'sl' => 0,
+        ];
+    }
+    $ten = [];
+    foreach (truyVan($conn, "SELECT c.MaYeuCauDoiTra, c.SoLuong, s.TenSach
+                               FROM ChiTietYeuCauDoiTra c JOIN Sach s ON s.MaSach = c.MaSach") as $c) {
+        if (!isset($out[$c['MaYeuCauDoiTra']])) { continue; }
+        $ten[$c['MaYeuCauDoiTra']][] = $c['TenSach'];
+        $out[$c['MaYeuCauDoiTra']]['sl'] += (int)$c['SoLuong'];
+    }
+    foreach ($ten as $id => $ds) { $out[$id]['sach'] = implode(', ', $ds); }
+    return array_values($out);
+}
+
+// Yêu cầu hỗ trợ chưa phản hồi
+function layHoTros($conn)
+{
+    $out = [];
+    $rows = truyVan($conn, "SELECT y.MaYeuCauHoTro, y.TieuDe, y.NoiDung, y.NgayTao, k.HoTen
+                              FROM YeuCauHoTro y JOIN KhachHang k ON k.MaKhachHang = y.MaKhachHang
+                             WHERE y.TrangThai IN ('moi', 'dang xu ly') ORDER BY y.NgayTao DESC");
+    foreach ($rows as $r) {
+        $out[] = ['ma' => (string)$r['MaYeuCauHoTro'], 'khach' => $r['HoTen'], 'tieuDe' => $r['TieuDe'],
+                  'ngay' => dinhDangNgay($r['NgayTao']), 'noiDung' => $r['NoiDung']];
+    }
+    return $out;
+}
+
+// CtrlSuaSach::layThongTinSach(maSach)
+function layThongTinSach($conn, $maSach)
+{
+    return timTheoMa(layDanhsachSach($conn), (string)$maSach);
+}
+
+// CtrlXemTonKho::layTonKho() - danh sách sách kèm tồn kho (không tính sách đã ẩn)
+function layTonKho($conn)
+{
+    return array_values(array_filter(layDanhsachSach($conn), function ($s) { return $s['trangThai'] !== 'an'; }));
+}
+
+// CtrlXacNhanDon / CtrlXemDonDaXacNhan::layChiTietDon(maDon)
+function layChiTietDon($conn, $maDon)
+{
+    return timTheoMa(layDonHangs($conn), (string)$maDon);
+}
+
+// CtrlXuLyDoiTra::layYeuCau(maYC)
+function layYeuCau($conn, $maYC)
+{
+    return timTheoMa(layDoiTras($conn), (string)$maYC);
+}
+
+// Tổng tiền hàng của đơn (tổng DonGia x SoLuong các dòng chi tiết)
+function tongDon($don, $sachs = null)
+{
+    $t = 0;
+    foreach ($don['items'] as $it) { $t += $it['gia'] * $it['sl']; }
+    return $t;
+}
+
+// Nạp (hoặc nạp lại sau khi ghi) toàn bộ dữ liệu vào biến toàn cục cho các trang dùng
+function napDuLieu($conn)
+{
+    global $nhanVien, $sachs, $donHangs, $khachHangs, $doiTras, $hoTros, $danhMucs, $soViecCanXuLy, $NGUONG;
+    $nhanVien   = layNhanVien($conn);
+    $sachs      = layDanhsachSach($conn);
+    $donHangs   = layDonHangs($conn);
+    $khachHangs = layKhachHangs($conn);
+    $doiTras    = layDoiTras($conn);
+    $hoTros     = layHoTros($conn);
+    $danhMucs   = layDanhMucs($conn);
+    $soViecCanXuLy = count(array_filter($donHangs, function ($d) { return $d['trangThai'] === 'cho'; }))
+                   + count(array_filter($sachs, function ($s) use ($NGUONG) { return $s['trangThai'] !== 'an' && $s['ton'] <= $NGUONG; }))
+                   + count($doiTras) + count($hoTros);
+}
+napDuLieu($conn);
+
+// Các phiếu kho/đơn hàng ghi MaNhanVien (khóa ngoại tới NhanVien) nên tài khoản phải có hồ sơ nhân viên
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$nhanVien['coHoSo']) {
+    http_response_code(403);
+    die('Tài khoản đang đăng nhập có vai trò nhân viên nhưng chưa có hồ sơ trong bảng NhanVien (MaNhanVien = ' . (int)$_SESSION['user_id'] . '). Hãy thêm hồ sơ nhân viên cho tài khoản này hoặc đăng nhập bằng tài khoản nhân viên khác.');
+}
+
+/* ---------- GHI DỮ LIỆU ---------- */
+
+// Gộp các dòng trùng sách: [['ma'=>'1','sl'=>2], ['ma'=>'1','sl'=>3]] -> [1 => 5]
+function gopDong($dong)
+{
+    $g = [];
+    foreach ($dong as $d) { $m = (int)$d['ma']; $g[$m] = (isset($g[$m]) ? $g[$m] : 0) + (int)$d['sl']; }
+    return $g;
+}
+
+// --- Đơn hàng ---
+function xacNhanDon($conn, $maDon, $maNV)
+{
+    return trongGiaoDich($conn, function () use ($conn, $maDon, $maNV) {
+        $d = truyVan($conn, "SELECT TrangThai FROM DonHang WHERE MaDonHang = ? FOR UPDATE", 'i', [(int)$maDon]);
+        if (!$d || $d[0]['TrangThai'] !== 'cho xac nhan') { return 'Đơn hàng không còn ở trạng thái chờ xác nhận.'; }
+        // kiểm tra lại tồn kho (có khóa dòng) trước khi xác nhận
+        $thieu = truyVan($conn, "SELECT s.TenSach, s.SoLuongTon, c.SoLuong FROM ChiTietDonHang c
+                                   JOIN Sach s ON s.MaSach = c.MaSach
+                                  WHERE c.MaDonHang = ? AND s.SoLuongTon < c.SoLuong FOR UPDATE", 'i', [(int)$maDon]);
+        if ($thieu) { return 'Sách "' . $thieu[0]['TenSach'] . '" không đủ tồn kho.'; }
+        thucThi($conn, "UPDATE DonHang SET TrangThai = 'da xac nhan', MaNhanVien = ? WHERE MaDonHang = ?", 'ii', [$maNV, (int)$maDon]);
+        return null;
+    });
+}
+
+function tuChoiDon($conn, $maDon, $maNV)
+{
+    $n = thucThi($conn, "UPDATE DonHang SET TrangThai = 'da huy', MaNhanVien = ?
+                          WHERE MaDonHang = ? AND TrangThai = 'cho xac nhan'", 'ii', [$maNV, (int)$maDon]);
+    return $n === 1 ? null : 'Đơn hàng không còn ở trạng thái chờ xác nhận.';
+}
+
+// Đơn đã xác nhận -> "Đã giao cho đơn vị vận chuyển": lập phiếu xuất kho, trigger tự trừ tồn kho
+function capNhatTrangThai($conn, $maDon, $maNV)
+{
+    return trongGiaoDich($conn, function () use ($conn, $maDon, $maNV) {
+        $n = thucThi($conn, "UPDATE DonHang SET TrangThai = 'dang giao' WHERE MaDonHang = ? AND TrangThai = 'da xac nhan'", 'i', [(int)$maDon]);
+        if ($n !== 1) { return 'Đơn hàng không ở trạng thái "Đã xác nhận".'; }
+        thucThi($conn, "INSERT INTO PhieuKho (LoaiPhieu, LyDo, MaNhanVien, MaDonHang)
+                        VALUES ('xuat kho', 'Giao hàng cho đơn vị vận chuyển', ?, ?)", 'ii', [$maNV, (int)$maDon]);
+        $maPhieu = $conn->insert_id;
+        thucThi($conn, "INSERT INTO ChiTietPhieuKho (MaPhieu, MaSach, SoLuong, DonGia)
+                        SELECT ?, MaSach, SoLuong, DonGia FROM ChiTietDonHang WHERE MaDonHang = ?", 'ii', [$maPhieu, (int)$maDon]);
+        return null;
+    });
+}
+
+// --- Sách ---
+function luuAnhBia($file)
+{
+    // trả về [đường dẫn lưu trong CSDL | null, lỗi | null]
+    if (!isset($file) || $file['error'] === UPLOAD_ERR_NO_FILE) { return [null, null]; }
+    if ($file['error'] !== UPLOAD_ERR_OK) { return [null, 'Tải ảnh bìa lên không thành công.']; }
+    if ($file['size'] > 2 * 1024 * 1024) { return [null, 'Ảnh bìa không được quá 2MB.']; }
+    $duoi = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    if (!in_array($duoi, ['jpg', 'jpeg', 'png', 'webp'], true) || @getimagesize($file['tmp_name']) === false) {
+        return [null, 'Ảnh bìa chỉ nhận định dạng JPG, PNG hoặc WEBP hợp lệ.'];
+    }
+    $thuMuc = GOC_DU_AN . '/uploads/books';
+    if (!is_dir($thuMuc) && !mkdir($thuMuc, 0775, true)) { return [null, 'Không tạo được thư mục lưu ảnh.']; }
+    $ten = bin2hex(random_bytes(8)) . '.' . $duoi;
+    if (!move_uploaded_file($file['tmp_name'], $thuMuc . '/' . $ten)) { return [null, 'Không lưu được ảnh bìa.']; }
+    return ['uploads/books/' . $ten, null];
+}
+
+// Sách mới luôn ở trạng thái "chờ duyệt" để quản trị viên duyệt
+function guiThongTinSach($conn, $v, $maDanhMuc, $anhBia)
+{
+    try {
+        thucThi($conn, "INSERT INTO Sach (TenSach, TacGia, GiaBan, SoLuongTon, MoTa, AnhBia, TrangThai, TrangThaiDuyet, MaDanhMuc)
+                        VALUES (?, ?, ?, 0, ?, ?, 'dang ban', 'cho duyet', ?)",
+                'ssissi', [$v['ten'], $v['tacGia'], (int)$v['gia'], $v['moTa'], $anhBia, (int)$maDanhMuc]);
+        return null;
+    } catch (Throwable $ex) {
+        error_log('[staff] ' . $ex->getMessage());
+        return 'Không lưu được sách, vui lòng thử lại.';
+    }
+}
+
+function capNhatSach($conn, $maSach, $v)
+{
+    thucThi($conn, "UPDATE Sach SET TenSach = ?, TacGia = ?, GiaBan = ?, MoTa = ? WHERE MaSach = ?",
+            'ssisi', [$v['ten'], $v['tacGia'], (int)$v['gia'], $v['moTa'], (int)$maSach]);
+    return null;
+}
+
+function anSach($conn, $maSach)
+{
+    thucThi($conn, "UPDATE Sach SET TrangThai = 'an' WHERE MaSach = ?", 'i', [(int)$maSach]);
+    return null;
+}
+
+// --- Kho (bảng PhieuKho + ChiTietPhieuKho; trigger trong CSDL tự cập nhật Sach.SoLuongTon) ---
+function guiPhieuNhap($conn, $maNV, $nhaCungCap, $dong)
+{
+    return trongGiaoDich($conn, function () use ($conn, $maNV, $nhaCungCap, $dong) {
+        thucThi($conn, "INSERT INTO PhieuKho (LoaiPhieu, NhaCungCap, MaNhanVien) VALUES ('nhap kho', ?, ?)", 'si', [$nhaCungCap, $maNV]);
+        $maPhieu = $conn->insert_id;
+        foreach (gopDong($dong) as $maSach => $sl) {
+            thucThi($conn, "INSERT INTO ChiTietPhieuKho (MaPhieu, MaSach, SoLuong) VALUES (?, ?, ?)", 'iii', [$maPhieu, $maSach, $sl]);
+        }
+        return null;
+    });
+}
+
+function guiPhieuXuat($conn, $maNV, $lyDo, $dong)
+{
+    return trongGiaoDich($conn, function () use ($conn, $maNV, $lyDo, $dong) {
+        $gop = gopDong($dong);
+        foreach ($gop as $maSach => $sl) {   // khóa dòng + kiểm tra lại tồn kho
+            $s = truyVan($conn, "SELECT TenSach, SoLuongTon FROM Sach WHERE MaSach = ? FOR UPDATE", 'i', [$maSach]);
+            if (!$s) { return 'Không tìm thấy sách đã chọn.'; }
+            if ($sl > (int)$s[0]['SoLuongTon']) { return 'Không đủ số lượng tồn kho: "' . $s[0]['TenSach'] . '" chỉ còn ' . $s[0]['SoLuongTon'] . ' cuốn.'; }
+        }
+        thucThi($conn, "INSERT INTO PhieuKho (LoaiPhieu, LyDo, MaNhanVien) VALUES ('xuat kho', ?, ?)", 'si', [$lyDo, $maNV]);
+        $maPhieu = $conn->insert_id;
+        foreach ($gop as $maSach => $sl) {
+            thucThi($conn, "INSERT INTO ChiTietPhieuKho (MaPhieu, MaSach, SoLuong) VALUES (?, ?, ?)", 'iii', [$maPhieu, $maSach, $sl]);
+        }
+        return null;
+    });
+}
+
+// $thuc: [maSach => soLuongThucTe]
+function luuKiemKe($conn, $maNV, $thuc)
+{
+    return trongGiaoDich($conn, function () use ($conn, $maNV, $thuc) {
+        thucThi($conn, "INSERT INTO PhieuKho (LoaiPhieu, MaNhanVien) VALUES ('kiem ke', ?)", 'i', [$maNV]);
+        $maPhieu = $conn->insert_id;
+        foreach ($thuc as $maSach => $tt) {
+            $s = truyVan($conn, "SELECT SoLuongTon FROM Sach WHERE MaSach = ? FOR UPDATE", 'i', [(int)$maSach]);
+            if (!$s) { continue; }
+            $ht = (int)$s[0]['SoLuongTon'];
+            thucThi($conn, "INSERT INTO ChiTietPhieuKho (MaPhieu, MaSach, SoLuongHeThong, SoLuongThucTe, ChenhLech)
+                            VALUES (?, ?, ?, ?, ?)", 'iiiii', [$maPhieu, (int)$maSach, $ht, (int)$tt, (int)$tt - $ht]);
+        }
+        return null;
+    });
+}
+
+// --- Khách hàng ---
+function khoaTaiKhoan($conn, $maKhach, $lyDo)
+{
+    $n = thucThi($conn, "UPDATE TaiKhoan SET TrangThai = 'bi khoa', LyDoKhoa = ?
+                          WHERE MaTaiKhoan = ? AND VaiTro = 'khach hang' AND TrangThai = 'hoat dong'", 'si', [$lyDo, (int)$maKhach]);
+    return $n === 1 ? null : 'Không khóa được tài khoản (đã bị khóa hoặc không tồn tại).';
+}
+
+// Xử lý chung cho dongYDoiTra / tuChoiDoiTra
+function xuLyYeuCauDoiTra($conn, $maYC, $maNV, $dongY, $nhanHang, $lyDoTuChoi)
+{
+    return trongGiaoDich($conn, function () use ($conn, $maYC, $maNV, $dongY, $nhanHang, $lyDoTuChoi) {
+        $y = truyVan($conn, "SELECT TrangThai FROM YeuCauDoiTra WHERE MaYeuCauDoiTra = ? FOR UPDATE", 'i', [(int)$maYC]);
+        if (!$y || $y[0]['TrangThai'] !== 'cho duyet') { return 'Yêu cầu này đã được xử lý.'; }
+        if ($dongY) {
+            thucThi($conn, "UPDATE YeuCauDoiTra SET TrangThai = 'chap nhan', NgayXuLy = NOW(), MaNhanVien = ?, CongLaiKho = ?
+                             WHERE MaYeuCauDoiTra = ?", 'iii', [$maNV, $nhanHang ? 1 : 0, (int)$maYC]);
+            if ($nhanHang) {   // nhận lại hàng -> cộng lại tồn kho
+                thucThi($conn, "UPDATE Sach s JOIN ChiTietYeuCauDoiTra c ON c.MaSach = s.MaSach
+                                   SET s.SoLuongTon = s.SoLuongTon + c.SoLuong
+                                 WHERE c.MaYeuCauDoiTra = ?", 'i', [(int)$maYC]);
+            }
+        } else {
+            thucThi($conn, "UPDATE YeuCauDoiTra SET TrangThai = 'tu choi', NgayXuLy = NOW(), MaNhanVien = ?, GhiChuXuLy = ?
+                             WHERE MaYeuCauDoiTra = ?", 'isi', [$maNV, $lyDoTuChoi, (int)$maYC]);
+        }
+        return null;
+    });
+}
+
+// CtrlXuLyDoiTra::dongYDoiTra(maYC)
+function dongYDoiTra($conn, $maYC, $maNV, $nhanHang)
+{
+    return xuLyYeuCauDoiTra($conn, $maYC, $maNV, true, $nhanHang, '');
+}
+
+// CtrlXuLyDoiTra::tuChoiDoiTra(maYC, lyDo)
+function tuChoiDoiTra($conn, $maYC, $maNV, $lyDo)
+{
+    return xuLyYeuCauDoiTra($conn, $maYC, $maNV, false, false, $lyDo);
+}
+
+// --- Hỗ trợ & tư vấn ---
+// $dsSach: danh sách sách đề xuất (các phần tử của $sachs)
+function guiPhanHoi($conn, $maYeuCau, $maNV, $noiDung, $dsSach)
+{
+    $phanHoi = $noiDung;
+    if ($dsSach) {
+        $phanHoi .= "\n\nSách đề xuất:";
+        foreach ($dsSach as $s) { $phanHoi .= "\n- " . $s['ten'] . ' – ' . $s['tacGia']; }
+    }
+    $maSach = $dsSach ? (int)$dsSach[0]['ma'] : null;
+    $n = thucThi($conn, "UPDATE YeuCauHoTro SET PhanHoi = ?, NgayPhanHoi = NOW(), TrangThai = 'da phan hoi', MaNhanVien = ?, MaSach = ?
+                          WHERE MaYeuCauHoTro = ? AND TrangThai IN ('moi', 'dang xu ly')", 'siii', [$phanHoi, $maNV, $maSach, (int)$maYeuCau]);
+    return $n === 1 ? null : 'Yêu cầu này đã được phản hồi.';
+}
+
+// Chưa có sách phù hợp: chuyển sang "đang xử lý" để phản hồi sau
+function ghiNhanThongTin($conn, $maYeuCau, $maNV)
+{
+    thucThi($conn, "UPDATE YeuCauHoTro SET TrangThai = 'dang xu ly', MaNhanVien = ?
+                     WHERE MaYeuCauHoTro = ? AND TrangThai IN ('moi', 'dang xu ly')", 'ii', [$maNV, (int)$maYeuCau]);
+    return null;
+}

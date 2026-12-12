@@ -11,7 +11,7 @@ if (empty($_SESSION['user_id'])) {
 
 switch ($_SESSION['role'] ?? '') {
     case ROLE_ADMIN: header("Location: " . BASE_URL . "admin/thong-ke.php"); break;
-    case ROLE_STAFF: header("Location: " . BASE_URL . "staff/don-hang.php"); break;
+    case ROLE_STAFF: header("Location: " . BASE_URL . "staff/trang-chu.php"); break;
     default:         header("Location: " . BASE_URL . "trangchu.php");       break;
 }
 exit();

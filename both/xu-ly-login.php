@@ -46,7 +46,9 @@ if ($tenDangNhap === '' || $matKhau === '') {
 // Prepared statement để chống SQL injection
 $stmt = $conn->prepare(
     "SELECT t.MaTaiKhoan, t.TenDangNhap, t.MatKhau, t.VaiTro, t.TrangThai,
-            COALESCE(n.HoTen, k.HoTen, t.TenDangNhap) AS HoTen
+            COALESCE(n.HoTen, k.HoTen, t.TenDangNhap) AS HoTen,
+            (n.MaNhanVien  IS NOT NULL) AS CoHoSoNhanVien,
+            (k.MaKhachHang IS NOT NULL) AS CoHoSoKhachHang
        FROM TaiKhoan t
        LEFT JOIN NhanVien n  ON n.MaNhanVien  = t.MaTaiKhoan
        LEFT JOIN KhachHang k ON k.MaKhachHang = t.MaTaiKhoan
@@ -62,6 +64,16 @@ if (!$taiKhoan || !password_verify($matKhau, $taiKhoan['MatKhau'])) {
 }
 if ($taiKhoan['TrangThai'] !== 'hoat dong') {
     baoLoi('Tài khoản của bạn đã bị khóa.', $tenDangNhap);
+}
+
+// Đối chiếu vai trò với bảng hồ sơ: nhân viên phải có dòng trong NhanVien, khách hàng phải có dòng trong KhachHang.
+// (Quản trị viên không có bảng riêng nên chỉ dựa vào cột VaiTro. Không suy ra "admin" từ việc thiếu hồ sơ,
+//  vì như vậy một tài khoản nhân viên/khách bị thiếu dữ liệu sẽ tự thành quản trị viên.)
+if ($taiKhoan['VaiTro'] === ROLE_STAFF && !$taiKhoan['CoHoSoNhanVien']) {
+    baoLoi('Tài khoản nhân viên chưa có hồ sơ nhân viên. Vui lòng liên hệ quản trị viên.', $tenDangNhap);
+}
+if ($taiKhoan['VaiTro'] === ROLE_CUSTOMER && !$taiKhoan['CoHoSoKhachHang']) {
+    baoLoi('Tài khoản chưa có hồ sơ khách hàng. Vui lòng liên hệ quản trị viên.', $tenDangNhap);
 }
 
 session_regenerate_id(true);   // chống chiếm phiên (session fixation)
