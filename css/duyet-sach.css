@@ -1,0 +1,119 @@
+/* CSS riêng của trang duyệt sách (admin/duyet-sach.php). Nền admin + header đã có trong admin-chung.css */
+
+/* Tiêu đề */
+.ds-title { margin: 0; font-size: 28px; }   /* tiêu đề "Duyệt sách" */
+.ds-sub { margin: 4px 0 0; color: var(--text-2); }   /* dòng mô tả nhỏ */
+
+/* Thông báo kết quả (hiện 1 lần sau khi duyệt / từ chối) */
+.ds-tb { padding: 12px 16px; border-radius: var(--radius); font-size: 14px; }
+.ds-tb-ok  { background: #e3f5e9; color: #15803d; }   /* thành công: xanh lá */
+.ds-tb-loi { background: #fde8e8; color: #9b1c1c; }   /* lỗi: đỏ */
+
+/* 3 tab lọc */
+.ds-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.ds-tab {   /* một tab: viên thuốc trắng, viền xanh nhạt */
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 18px;
+    border: 1px solid #b7cdea; border-radius: 999px;
+    background: var(--white);
+    color: var(--text-2);
+    font-weight: 700; font-size: 14px;
+}
+.ds-tab:hover { background: var(--blue-50); }
+.ds-tab.active { background: var(--blue-600); border-color: var(--blue-600); color: var(--white); }   /* tab đang chọn: nền xanh */
+.ds-so {   /* số đếm trong tab */
+    min-width: 22px; padding: 1px 8px;
+    border-radius: 999px;
+    background: #e5eefb; color: var(--blue-700);
+    font-size: 12px; text-align: center;
+}
+.ds-tab.active .ds-so { background: rgba(255, 255, 255, .25); color: var(--white); }
+
+/* Ô tìm kiếm */
+.ds-loc {   /* khung trắng chứa ô tìm + nút Tìm (xếp ngang) */
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    background: var(--white);
+    border: 1px solid #b7cdea;
+    border-radius: 12px;
+    font-size: 14px;
+}
+.ds-loc input[type="search"] {
+    flex: 1 1 260px;
+    padding: 8px 12px;
+    border: 1px solid #9db8dd; border-radius: var(--radius);
+    font: inherit; color: var(--text);
+}
+.ds-btn {   /* nút "Tìm" nền xanh */
+    padding: 9px 22px;
+    border: 0; border-radius: var(--radius);
+    background: var(--blue-600); color: var(--white);
+    font: inherit; font-weight: 700; cursor: pointer;
+}
+.ds-btn:hover { background: var(--blue-700); }
+.ds-xoa-loc { color: var(--blue-600); font-weight: 500; }
+
+/* Bảng sách */
+.ds-panel {   /* khung trắng bo góc chứa bảng */
+    padding: 16px 20px 20px;
+    background: var(--white);
+    border: 1px solid #b7cdea;
+    border-radius: 12px;
+}
+.ds-dem { margin: 0 0 8px; color: var(--text-2); font-size: 14px; }
+.ds-empty { margin: 16px 0; color: var(--text-2); }
+.ds-cuon { overflow-x: auto; }   /* màn hình hẹp thì bảng cuộn ngang */
+
+.ds-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ds-table th { padding: 8px 10px; border-bottom: 2px solid var(--text); text-align: left; white-space: nowrap; }
+.ds-table td { padding: 12px 10px; border-bottom: 1px solid #d3dbe8; vertical-align: top; }
+.ds-table .r { text-align: right; }
+.ds-phu { display: block; margin-top: 3px; color: var(--text-2); }   /* dòng tác giả · NXB dưới tên sách */
+
+.ds-bia { width: 44px; height: 60px; object-fit: cover; border-radius: 4px; }   /* ảnh bìa nhỏ */
+.ds-bia-trong { font-size: 30px; }                                              /* chưa có ảnh: hiện 📖 */
+
+.ds-nhan { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #e3f5e9; color: #15803d; font-size: 12px; font-weight: 700; }
+.ds-lydo { display: block; max-width: 260px; margin-left: auto; color: #9b1c1c; text-align: right; }   /* lý do từ chối (đỏ) */
+
+/* Nút Duyệt / Từ chối */
+.ds-hanhdong { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }   /* 2 nút xếp dọc, canh phải */
+.ds-inline { margin: 0; }
+.ds-btn-nho {   /* nút Duyệt: nền xanh, chữ trắng */
+    display: inline-block;
+    padding: 6px 14px;
+    border: 2px solid var(--blue-600); border-radius: var(--radius);
+    background: var(--blue-600); color: var(--white);
+    font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    list-style: none;
+}
+.ds-btn-nho:hover { background: var(--blue-700); border-color: var(--blue-700); }
+.ds-do { background: var(--white); border-color: var(--red); color: var(--red); }   /* nút Từ chối: viền đỏ */
+.ds-do:hover { background: #fde8e8; border-color: var(--red); }
+
+.ds-tuchoi { text-align: right; }   /* bấm "Từ chối" mở ra ô nhập lý do */
+.ds-tuchoi summary::-webkit-details-marker { display: none; }
+.ds-form-tuchoi { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; text-align: left; min-width: 230px; }
+.ds-form-tuchoi label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500; }
+.ds-form-tuchoi input { padding: 7px 10px; border: 1px solid #9db8dd; border-radius: var(--radius); font: inherit; }
+
+@media (max-width: 720px) {  /* màn hình nhỏ: bớt lề */
+    .ds-panel { padding: 12px; }
+}
+
+/* Trang chi tiết sách (hiện phía trên danh sách khi bấm "Xem") */
+.ds-chitiet { display: flex; gap: 24px; align-items: flex-start; }
+.ds-ct-bia { flex: 0 0 120px; text-align: center; }
+.ds-ct-bia img { width: 120px; height: 170px; object-fit: cover; border-radius: 6px; }
+.ds-ct-bia .ds-bia-trong { font-size: 64px; }
+.ds-ct-tt { flex: 1; min-width: 0; }
+.ds-ct-ten { margin: 0 0 12px; font-size: 22px; }
+.ds-ct-luoi { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; margin: 0 0 16px; font-size: 14px; }
+.ds-ct-luoi dt { color: var(--text-2); }
+.ds-ct-luoi dd { margin: 0; }
+.ds-hd-ngang { flex-direction: row; align-items: flex-start; gap: 12px; flex-wrap: wrap; justify-content: flex-start; }
+.ds-dong { color: var(--blue-600); font-weight: 700; align-self: center; }   /* liên kết "Đóng" */
+.ds-nhan.cho { background: #fff4d6; color: #8a5a00; }   /* nhãn Chờ duyệt: vàng */
+.ds-nhan.tu  { background: #fde8e8; color: #9b1c1c; }   /* nhãn Bị từ chối: đỏ */
+.ds-lydo-ct { display: block; margin-top: 3px; color: #9b1c1c; }   /* dòng lý do từ chối */
+@media (max-width: 720px) { .ds-chitiet { flex-direction: column; } .ds-ct-luoi { grid-template-columns: 1fr; } }

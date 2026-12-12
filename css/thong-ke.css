@@ -1,20 +1,5 @@
 /* CSS riêng của trang thong-ke (trang chủ quan trị viên) */
 
-/* Nền và menu trái của khu quản trị */
-
-.admin-page {  /* Nền xanh nhạt cho cả trang admin */
-    background: #d1e6ff;
-    min-height: calc(100vh - var(--header-h));
-}
-.admin-page .side { background: #0a1f5c; } /* Menu trái đổi sang màu xanh đậm */
-.admin-page .nav-item { color: #d4e2fa; } /* chữ mục menu màu sáng */
-.admin-page .nav-item:hover { background: rgba(255, 255, 255, .1); } /* làm sáng nền khi rê chuột */
-.admin-page .nav-item.active {   /* Mục đang chọn ("Thống kê"): nền xanh, chữ trắng, đậm */
-    background: var(--blue-600);
-    color: var(--white); 
-    font-weight: 700; 
-}   
-
 /* Tiêu đề */
 
 .tk-title { margin: 0; font-size: 28px; }   /* tiêu đề "Tổng quan" */
@@ -189,15 +174,3 @@
     .tk-cards { grid-template-columns: 1fr; }
     .tk-hint { margin-left: 0;}
 }
-
-/* Góc phải header của quản trị viên: ảnh chữ cái + tên + vai trò */
-.top .admin-info { display: flex; align-items: center; gap: 12px; padding: 4px 8px; cursor: pointer; }
-.top .admin-avatar {   /* vòng tròn xanh chứa chữ cái đầu */
-    display: flex; align-items: center; justify-content: center;
-    width: 44px; height: 44px; border-radius: 50%;
-    background: var(--blue-600); color: var(--white);
-    font-size: 18px; font-weight: 700;
-}
-.top .admin-text { display: flex; flex-direction: column; line-height: 1.3; }
-.top .admin-text strong { font-size: 15px; font-weight: 700; color: var(--text); }  /* tên in đậm */
-.top .admin-text small  { font-size: 13px; color: var(--text-2); }  /* chữ "admin" nhỏ, xám */
