@@ -1,273 +1,127 @@
 <?php
+// Quản trị viên duyệt sách: Duyệt hoặc Từ chối (bắt buộc ghi lý do khi từ chối).
 require_once("../both/auth_check.php");
 require_once("../functions.php");
-requireRole(ROLE_ADMIN);  // chỉ quản trị viên mới vào được
-require_once("../controllers/CtrlDuyetSachVaQuanLyDanhMuc.php");
+requireRole(ROLE_ADMIN);
 
-/** Lớp biên UIDuyetSach (theo biểu đồ lớp biên trong báo cáo): chỉ lo nhận thao tác và hiển thị.
- *  Việc duyệt sách thật sự do controller (CtrlDuyetSachVaQuanLyDanhMuc) làm. */
-class UIDuyetSach
-{
-    public $controller;
+/* 1. XỬ LÝ FORM (làm TRƯỚC khi in HTML để còn chuyển trang được) */
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $maSach = (int)($_POST['ma_sach'] ?? 0);
+    $hanhDong = $_POST['hanh_dong'] ?? '';
+    $lyDo = trim($_POST['ly_do'] ?? '');
 
-    private $conn;                // kết nối CSDL, layout/header.php cần dùng
-    private $cacTab = ['cho duyet' => 'Chờ duyệt', 'da duyet' => 'Đã duyệt', 'bi tu choi' => 'Bị từ chối'];
-    private $tab = 'cho duyet';   // tab đang xem
-    private $q = '';              // từ khóa tìm kiếm
-    private $sachChon = null;     // cuốn sách đang xem chi tiết (null = chưa chọn)
-    private $thongBao = null;     // [loại, nội dung] kết quả của lần thao tác trước
-
-    public function __construct($conn)
-    {
-        $this->conn = $conn;
-        $this->controller = new CtrlDuyetSachVaQuanLyDanhMuc($conn);
-        if (empty($_SESSION['csrf_ds'])) {
-            $_SESSION['csrf_ds'] = bin2hex(random_bytes(32));
+    if (!csrfHopLe()) {
+        datThongBao('loi', 'Phiên làm việc không hợp lệ, hãy thử lại.');
+    } elseif ($maSach <= 0) {
+        datThongBao('loi', 'Không xác định được cuốn sách.');
+    } elseif ($hanhDong === 'duyet') {
+        $stmt = $conn->prepare("UPDATE Sach SET TrangThaiDuyet = 'da duyet', LyDoTuChoi = NULL
+                                WHERE MaSach = ? AND TrangThaiDuyet = 'cho duyet'");
+        $stmt->bind_param("i", $maSach);
+        $stmt->execute();
+        $stmt->affected_rows > 0
+            ? datThongBao('ok', 'Đã duyệt sách.')
+            : datThongBao('loi', 'Sách không còn ở trạng thái chờ duyệt.');
+    } elseif ($hanhDong === 'tu choi') {
+        if ($lyDo === '') {
+            datThongBao('loi', 'Phải nhập lý do khi từ chối sách.');
+        } else {
+            $stmt = $conn->prepare("UPDATE Sach SET TrangThaiDuyet = 'bi tu choi', LyDoTuChoi = ?
+                                    WHERE MaSach = ? AND TrangThaiDuyet = 'cho duyet'");
+            $stmt->bind_param("si", $lyDo, $maSach);
+            $stmt->execute();
+            $stmt->affected_rows > 0
+                ? datThongBao('ok', 'Đã từ chối sách.')
+                : datThongBao('loi', 'Sách không còn ở trạng thái chờ duyệt.');
         }
     }
+    quayLai('tab=' . urlencode($_POST['tab'] ?? 'cho duyet'));
+}
 
-    // Quản trị viên chọn "Duyệt sách" trên menu: xử lý thao tác (nếu có) rồi hiển thị trang
-    public function chonDuyetSach()
-    {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $this->xuLyThaoTac();   // xong sẽ chuyển trang, không chạy tiếp
-        }
-        $this->thongBao = $_SESSION['ds_tb'] ?? null;
-        unset($_SESSION['ds_tb']);
+/* 2. LẤY DỮ LIỆU */
+$cacTab = ['cho duyet' => 'Chờ duyệt', 'da duyet' => 'Đã duyệt', 'bi tu choi' => 'Bị từ chối'];
+$tab = $_GET['tab'] ?? 'cho duyet';
+if (!isset($cacTab[$tab])) {
+    $tab = 'cho duyet';
+}
 
-        $tab = $_GET['tab'] ?? '';
-        $this->tab = isset($this->cacTab[$tab]) ? $tab : 'cho duyet';
-        $this->q   = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
+$stmt = $conn->prepare("SELECT s.MaSach, s.TenSach, s.TacGia, s.GiaBan, s.SoLuongTon, s.NgayTao,
+                               s.LyDoTuChoi, d.TenDanhMuc
+                        FROM Sach s JOIN DanhMuc d ON d.MaDanhMuc = s.MaDanhMuc
+                        WHERE s.TrangThaiDuyet = ?
+                        ORDER BY s.NgayTao DESC");
+$stmt->bind_param("s", $tab);
+$stmt->execute();
+$dsSach = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
-        if (isset($_GET['sach'])) {
-            $this->chonSach((int) $_GET['sach']);
-        }
+// Đếm số sách mỗi tab
+$soLuong = array_fill_keys(array_keys($cacTab), 0);
+foreach ($conn->query("SELECT TrangThaiDuyet, COUNT(*) AS n FROM Sach GROUP BY TrangThaiDuyet") as $r) {
+    $soLuong[$r['TrangThaiDuyet']] = (int)$r['n'];
+}
+$tb = layThongBao();
 
-        $conn = $this->conn;   // header.php và sidebar.php dùng biến $conn này
-        include("../layout/header.php");
-        ?>
-        <link rel="stylesheet" href="<?= BASE_URL ?>css/duyet-sach.css">
-        <div class="layout admin-page">
-            <?php include("../layout/sidebar.php"); ?>
-            <main class="main">
-                <div>
-                    <h1 class="ds-title">Duyệt sách</h1>
-                    <p class="ds-sub">Sách do nhân viên thêm vào chỉ hiện cho khách hàng sau khi được duyệt</p>
-                </div>
-                <?php if ($this->thongBao): ?>
-                    <div class="ds-tb ds-tb-<?= e($this->thongBao[0]) ?>" role="status"><?= e($this->thongBao[1]) ?></div>
-                <?php endif; ?>
-                <?php if ($this->sachChon): $this->hienThiChiTietSach(); endif; ?>
-                <?php $this->hienThiSachChoDuyet(); ?>
-            </main>
-        </div>
-        <?php
-        include("../layout/footer.php");
-    }
+include("../layout/header.php");
+?>
+<link rel="stylesheet" href="<?= BASE_URL ?>css/thong-ke.css">
+<link rel="stylesheet" href="<?= BASE_URL ?>css/admin.css">
+<div class="layout admin-page">
+    <?php include("../layout/sidebar.php"); ?>
 
-    // Quản trị viên bấm vào một cuốn sách để xem chi tiết
-    public function chonSach($maSach)
-    {
-        $this->sachChon = $this->controller->layChiTietSach($maSach);
-        if (!$this->sachChon) {
-            $this->thongBao = ['loi', 'Không tìm thấy cuốn sách này.'];
-        }
-    }
+    <main class="main">
+        <h1 class="tk-title">Duyệt sách</h1>
+        <p class="tk-sub">Kiểm tra sách mới trước khi hiển thị cho khách hàng</p>
 
-    // Hiển thị trang chi tiết của cuốn sách đã chọn (có nút Phê duyệt / Từ chối nếu sách còn chờ duyệt)
-    public function hienThiChiTietSach()
-    {
-        $s = $this->sachChon;
-        $quayLai = '?tab=' . urlencode($this->tab) . ($this->q !== '' ? '&q=' . urlencode($this->q) : '');
-        ?>
-        <section class="ds-panel ds-chitiet" id="chi-tiet">
-            <div class="ds-ct-bia">
-                <?php if (!empty($s->anhBia)): ?>
-                    <img src="<?= BASE_URL . e($s->anhBia) ?>" alt="Bìa <?= e($s->tenSach) ?>"
-                         onerror="this.outerHTML='<span class=ds-bia-trong>📖</span>'">
-                <?php else: ?>
-                    <span class="ds-bia-trong">📖</span>
-                <?php endif; ?>
-            </div>
-            <div class="ds-ct-tt">
-                <h2 class="ds-ct-ten"><?= e($s->tenSach) ?></h2>
-                <dl class="ds-ct-luoi">
-                    <dt>Tác giả</dt><dd><?= e($s->tacGia ?: '—') ?></dd>
-                    <dt>Nhà xuất bản</dt><dd><?= e($s->nhaXuatBan ?: '—') ?><?= $s->namXuatBan ? ' (' . (int) $s->namXuatBan . ')' : '' ?></dd>
-                    <dt>ISBN</dt><dd><?= e($s->isbn ?: '—') ?></dd>
-                    <dt>Giá bán</dt><dd><?= e(dinhDangTien($s->gia)) ?></dd>
-                    <dt>Danh mục</dt><dd><?= e($s->tenDanhMuc) ?></dd>
-                    <dt>Ngày gửi</dt><dd><?= e(date('d/m/Y H:i', strtotime($s->ngayTao))) ?></dd>
-                    <dt>Mô tả</dt><dd><?= e($s->moTa ?: '—') ?></dd>
-                    <dt>Trạng thái</dt>
-                    <dd>
-                        <?php if ($s->trangThai === 'cho duyet'): ?><span class="ds-nhan cho">Chờ duyệt</span>
-                        <?php elseif ($s->trangThai === 'da duyet'): ?><span class="ds-nhan">Đã duyệt</span>
-                        <?php else: ?><span class="ds-nhan tu">Bị từ chối</span> <small class="ds-lydo-ct">Lý do: <?= e($s->lyDoTuChoi ?: '—') ?></small>
-                        <?php endif; ?>
-                    </dd>
-                </dl>
+        <?php if ($tb): ?><div class="ad-flash <?= e($tb[0]) ?>" role="alert"><?= e($tb[1]) ?></div><?php endif; ?>
 
-                <?php if ($s->trangThai === 'cho duyet'): ?>
-                    <div class="ds-hanhdong ds-hd-ngang">
-                        <form method="post" class="ds-inline">
-                            <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf_ds']) ?>">
-                            <input type="hidden" name="hanh_dong" value="phe_duyet">
-                            <input type="hidden" name="ma" value="<?= (int) $s->maSach ?>">
-                            <button type="submit" class="ds-btn-nho">Phê duyệt</button>
-                        </form>
-                        <details class="ds-tuchoi">
-                            <summary class="ds-btn-nho ds-do">Từ chối</summary>
-                            <form method="post" class="ds-form-tuchoi">
-                                <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf_ds']) ?>">
-                                <input type="hidden" name="hanh_dong" value="tu_choi">
-                                <input type="hidden" name="ma" value="<?= (int) $s->maSach ?>">
-                                <label>Lý do từ chối *
-                                    <input type="text" name="ly_do" minlength="5" maxlength="500" required>
-                                </label>
-                                <button type="submit" class="ds-btn-nho ds-do">Xác nhận từ chối</button>
-                            </form>
-                        </details>
-                        <a class="ds-dong" href="<?= e($quayLai) ?>">Đóng</a>
-                    </div>
-                <?php else: ?>
-                    <a class="ds-dong" href="<?= e($quayLai) ?>">Đóng</a>
-                <?php endif; ?>
-            </div>
-        </section>
-        <?php
-    }
-
-    // Hiển thị danh sách sách: tab, ô tìm kiếm và bảng (mặc định là tab "Chờ duyệt")
-    public function hienThiSachChoDuyet()
-    {
-        // Số sách của từng tab, và danh sách của tab đang xem
-        $dem = [];
-        foreach ($this->cacTab as $khoa => $ten) {
-            $dem[$khoa] = $khoa === 'cho duyet'
-                ? count($this->controller->layDanhSachChoDuyet())
-                : count($this->controller->layDanhSachTheoTrangThai($khoa));
-        }
-        $ds = $this->tab === 'cho duyet'
-            ? $this->controller->layDanhSachChoDuyet()
-            : $this->controller->layDanhSachTheoTrangThai($this->tab);
-        if ($this->q !== '') {
-            $q  = $this->q;
-            $ds = array_values(array_filter($ds, function ($s) use ($q) {
-                return mb_stripos($s->tenSach, $q) !== false || mb_stripos((string) $s->tacGia, $q) !== false
-                    || mb_stripos((string) $s->isbn, $q) !== false;
-            }));
-        }
-        ?>
-        <nav class="ds-tabs" aria-label="Lọc theo trạng thái duyệt">
-            <?php foreach ($this->cacTab as $khoa => $ten): ?>
-                <a class="ds-tab<?= $khoa === $this->tab ? ' active' : '' ?>"
-                   href="?tab=<?= urlencode($khoa) ?><?= $this->q !== '' ? '&q=' . urlencode($this->q) : '' ?>">
-                    <?= e($ten) ?> <span class="ds-so"><?= $dem[$khoa] ?></span>
-                </a>
+        <nav class="ad-tabs">
+            <?php foreach ($cacTab as $ma => $ten): ?>
+                <a href="?tab=<?= urlencode($ma) ?>" class="<?= $ma === $tab ? 'on' : '' ?>"><?= e($ten) ?> (<?= $soLuong[$ma] ?>)</a>
             <?php endforeach; ?>
         </nav>
 
-        <form class="ds-loc" method="get">
-            <input type="hidden" name="tab" value="<?= e($this->tab) ?>">
-            <input type="search" name="q" value="<?= e($this->q) ?>" placeholder="Tìm theo tên sách, tác giả, ISBN..." aria-label="Tìm sách">
-            <button type="submit" class="ds-btn">Tìm</button>
-            <?php if ($this->q !== ''): ?>
-                <a class="ds-xoa-loc" href="?tab=<?= urlencode($this->tab) ?>">Xóa tìm kiếm</a>
-            <?php endif; ?>
-        </form>
-
-        <section class="ds-panel">
-            <p class="ds-dem">Có <b><?= count($ds) ?></b> sách trong mục "<?= e($this->cacTab[$this->tab]) ?>"</p>
-            <?php if (!$ds): ?>
-                <p class="ds-empty">Không có sách nào.</p>
+        <section class="ad-panel">
+            <?php if (!$dsSach): ?>
+                <p class="ad-empty">Không có sách nào trong mục này.</p>
             <?php else: ?>
-                <div class="ds-cuon">
-                    <table class="ds-table">
-                        <thead>
-                            <tr>
-                                <th scope="col">Bìa</th>
-                                <th scope="col">Sách</th>
-                                <th scope="col">ISBN</th>
-                                <th scope="col" class="r">Giá bán</th>
-                                <th scope="col">Danh mục</th>
-                                <th scope="col">Ngày gửi</th>
-                                <th scope="col" class="r">Chi tiết</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($ds as $s): ?>
-                                <tr>
-                                    <td>
-                                        <?php if (!empty($s->anhBia)): ?>
-                                            <img class="ds-bia" src="<?= BASE_URL . e($s->anhBia) ?>" alt="Bìa <?= e($s->tenSach) ?>"
-                                                 onerror="this.outerHTML='<span class=ds-bia-trong>📖</span>'">
-                                        <?php else: ?>
-                                            <span class="ds-bia-trong">📖</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td>
-                                        <b><?= e($s->tenSach) ?></b>
-                                        <small class="ds-phu">
-                                            <?= e($s->tacGia ?: 'Chưa rõ tác giả') ?>
-                                            <?php if ($s->nhaXuatBan): ?> · <?= e($s->nhaXuatBan) ?><?php endif; ?>
-                                            <?php if ($s->namXuatBan): ?> (<?= (int) $s->namXuatBan ?>)<?php endif; ?>
-                                        </small>
-                                        <?php if ($this->tab === 'bi tu choi'): ?>
-                                            <small class="ds-lydo-ct">Lý do: <?= e($s->lyDoTuChoi ?: '—') ?></small>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td><?= e($s->isbn ?: '—') ?></td>
-                                    <td class="r"><?= e(dinhDangTien($s->gia)) ?></td>
-                                    <td><?= e($s->tenDanhMuc) ?></td>
-                                    <td><?= e(date('d/m/Y', strtotime($s->ngayTao))) ?></td>
-                                    <td class="r">
-                                        <a class="ds-btn-nho" href="?tab=<?= urlencode($this->tab) ?><?= $this->q !== '' ? '&q=' . urlencode($this->q) : '' ?>&sach=<?= (int) $s->maSach ?>#chi-tiet">Xem</a>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
+                <div class="ad-table-wrap">
+                <table class="ad-table">
+                    <tr><th>Tên sách</th><th>Tác giả</th><th>Danh mục</th><th>Giá bán</th><th>Tồn</th><th>Ngày tạo</th><th>Thao tác</th></tr>
+                    <?php foreach ($dsSach as $s): ?>
+                        <tr>
+                            <td><a href="chi-tiet-sach.php?id=<?= (int)$s['MaSach'] ?>"><?= e($s['TenSach']) ?></a></td>
+                            <td><?= e($s['TacGia']) ?></td>
+                            <td><?= e($s['TenDanhMuc']) ?></td>
+                            <td><?= e(dinhDangTien($s['GiaBan'])) ?></td>
+                            <td><?= (int)$s['SoLuongTon'] ?></td>
+                            <td><?= e(date('d/m/Y', strtotime($s['NgayTao']))) ?></td>
+                            <td>
+                            <?php if ($tab === 'cho duyet'): ?>
+                                <form method="post" class="ad-inline">
+                                    <?= csrfField() ?>
+                                    <input type="hidden" name="ma_sach" value="<?= (int)$s['MaSach'] ?>">
+                                    <input type="hidden" name="tab" value="<?= e($tab) ?>">
+                                    <button class="ad-btn" name="hanh_dong" value="duyet">Duyệt</button>
+                                </form>
+                                <form method="post" class="ad-inline">
+                                    <?= csrfField() ?>
+                                    <input type="hidden" name="ma_sach" value="<?= (int)$s['MaSach'] ?>">
+                                    <input type="hidden" name="tab" value="<?= e($tab) ?>">
+                                    <input type="text" name="ly_do" placeholder="Lý do từ chối" required>
+                                    <button class="ad-btn do" name="hanh_dong" value="tu choi">Từ chối</button>
+                                </form>
+                            <?php elseif ($tab === 'bi tu choi'): ?>
+                                <span class="ad-tag xau">Lý do: <?= e($s['LyDoTuChoi']) ?></span>
+                            <?php else: ?>
+                                <span class="ad-tag ok">Đã duyệt</span>
+                            <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </table>
                 </div>
             <?php endif; ?>
         </section>
-        <?php
-    }
-
-    // Quản trị viên bấm "Phê duyệt" ở trang chi tiết
-    public function pheDuyet()
-    {
-        if ($this->controller->pheDuyetSach((int) ($_POST['ma'] ?? 0))) {
-            return ['ok', 'Đã duyệt sách. Sách này đã hiện cho khách hàng.'];
-        }
-        return ['loi', $this->controller->loi];
-    }
-
-    // Quản trị viên nhập lý do rồi bấm "Từ chối"
-    public function tuChoi($lyDo)
-    {
-        if ($this->controller->tuChoiSach((int) ($_POST['ma'] ?? 0), $lyDo)) {
-            return ['ok', 'Đã từ chối sách.'];
-        }
-        return ['loi', $this->controller->loi];
-    }
-
-    // Nhận thao tác POST (Phê duyệt / Từ chối), kiểm tra mã CSRF, rồi chuyển về danh sách
-    private function xuLyThaoTac()
-    {
-        $csrf = is_string($_POST['csrf'] ?? null) ? $_POST['csrf'] : '';
-        $hanhDong = is_string($_POST['hanh_dong'] ?? null) ? $_POST['hanh_dong'] : '';
-        if (!hash_equals($_SESSION['csrf_ds'], $csrf)) {
-            $_SESSION['ds_tb'] = ['loi', 'Phiên làm việc đã hết hạn, vui lòng thử lại.'];
-        } elseif ($hanhDong === 'phe_duyet') {
-            $_SESSION['ds_tb'] = $this->pheDuyet();
-        } elseif ($hanhDong === 'tu_choi') {
-            $_SESSION['ds_tb'] = $this->tuChoi(is_string($_POST['ly_do'] ?? null) ? $_POST['ly_do'] : '');
-        }
-        header("Location: " . strtok($_SERVER['REQUEST_URI'], '?'));
-        exit();
-    }
-}
-
-$ui = new UIDuyetSach($conn);
-$ui->chonDuyetSach();
+    </main>
+</div>
+<?php include("../layout/footer.php"); ?>

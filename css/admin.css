@@ -1,0 +1,51 @@
+/* CSS dùng chung cho các trang quản trị (đi kèm thong-ke.css: nền .admin-page, menu trái, .tk-title...) */
+
+.ad-flash { padding: 12px 16px; border-radius: var(--radius); font-size: 14px; }
+.ad-flash.ok  { background: #e3f6e8; color: #17692f; }
+.ad-flash.loi { background: #fde8e8; color: #9b1c1c; }
+
+.ad-panel {
+    background: var(--white);
+    border: 1px solid #b7cdea;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-top: 16px;
+}
+.ad-panel h2 { margin: 0 0 12px; font-size: 18px; }
+
+.ad-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.ad-tabs a {
+    padding: 8px 16px; border-radius: 999px; background: var(--white);
+    border: 1px solid #9db8dd; color: var(--text); text-decoration: none; font-size: 14px;
+}
+.ad-tabs a.on { background: var(--blue-600); border-color: var(--blue-600); color: var(--white); font-weight: 700; }
+
+.ad-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.ad-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-2); }
+.ad-form input, .ad-form select, .ad-form textarea, .ad-inline input {
+    padding: 7px 12px; border: 1px solid #9db8dd; border-radius: var(--radius);
+    font: inherit; color: var(--text); background: var(--white);
+}
+.ad-form textarea { min-width: 260px; }
+
+.ad-table-wrap { overflow-x: auto; }
+.ad-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ad-table th, .ad-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e1ebf7; vertical-align: top; }
+.ad-table th { background: var(--blue-50); color: var(--blue-900); white-space: nowrap; }
+
+.ad-btn {
+    padding: 6px 14px; border: 0; border-radius: var(--radius); cursor: pointer;
+    background: var(--blue-600); color: var(--white); font: inherit; font-size: 13px; text-decoration: none; display: inline-block;
+}
+.ad-btn:hover { background: var(--blue-700); }
+.ad-btn.do  { background: var(--red); }
+.ad-btn.xam { background: #5f7491; }
+.ad-inline { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 0 0 6px; }
+.ad-inline input[type="text"] { width: 170px; }
+
+.ad-tag { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; background: var(--blue-50); color: var(--blue-900); }
+.ad-tag.ok   { background: #e3f6e8; color: #17692f; }
+.ad-tag.xau  { background: #fde8e8; color: #9b1c1c; }
+.ad-tag.cho  { background: #fff4d6; color: #7a5600; }
+.ad-empty { color: var(--text-2); padding: 12px 0; }
+.ad-note  { color: var(--text-2); font-size: 12px; }

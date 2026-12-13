@@ -1,0 +1,23 @@
+/* TRANG LIÊN HỆ - customer/lien-he.php */
+.lh-page { color:#26364a; display:flex; flex-direction:column; gap:20px; }
+.lh-banner { background:linear-gradient(120deg,#124b96,#2878d2,#4199e8); color:#fff; padding:32px; border-radius:16px; }
+.lh-banner span { font-size:12px; letter-spacing:1px; font-weight:600; opacity:.9; }
+.lh-banner h1 { font-family:'Lora',serif; font-size:30px; margin:10px 0; }
+.lh-banner p { margin:0; }
+.lh-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.lh-box { background:#fff; border-radius:16px; padding:24px; box-shadow:0 3px 12px rgba(30,70,110,.06); }
+.lh-box h2 { font-size:19px; margin:0 0 16px; }
+.lh-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px; }
+.lh-list li { display:flex; flex-direction:column; gap:3px; font-size:14px; }
+.lh-list b { color:#174f91; }
+.lh-form { display:flex; flex-direction:column; gap:8px; }
+.lh-form label { font-size:14px; font-weight:600; }
+.lh-form input, .lh-form textarea { padding:10px 12px; border:1px solid #cfe0f7; border-radius:8px; font:inherit; font-size:14px; }
+.lh-form button { align-self:flex-start; margin-top:6px; padding:11px 22px; border:0; border-radius:8px; background:#1e6fd9; color:#fff; font-weight:700; }
+.lh-form button:hover { background:#1859b0; }
+.lh-note { font-size:14px; line-height:1.6; margin:0; color:#3b5578; }
+.lh-note a { color:#1764b5; text-decoration:underline; }
+.lh-flash { padding:12px 16px; border-radius:10px; font-size:14px; }
+.lh-flash.ok { background:#e0f7f1; color:#0e6b5a; }
+.lh-flash.loi { background:#fde8e6; color:#a5221a; }
+@media (max-width:800px) { .lh-grid { grid-template-columns:1fr; } }

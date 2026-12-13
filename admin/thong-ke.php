@@ -70,7 +70,6 @@ class UIXemThongKe
                     <span aria-hidden="true">–</span>
                     <input type="date" id="den_ngay" name="den_ngay" value="<?= e($this->denNgay) ?>" required aria-label="Đến ngày">
                     <button type="submit" class="tk-btn">Xem</button>
-                    <span class="tk-hint">Mặc định: tháng kinh doanh hiện tại</span>
                 </form>
 
                 <?php $this->hienThiKetQuaThongKe(); ?>

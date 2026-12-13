@@ -1,0 +1,19 @@
+/* Thanh điều hướng: Trang chủ > Danh mục > ... (layout/breadcrumb.php) */
+.breadcrumb { font-size: 14px; }
+.breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.breadcrumb li + li::before {
+    content: "›";
+    margin-right: 6px;
+    color: #9aa9bd;
+}
+.breadcrumb a { color: #1764b5; }
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb li[aria-current="page"] span { color: #26364a; font-weight: 600; }
