@@ -14,11 +14,16 @@ foreach ($dsSach as $i => $ma) {
     if ($ma === '' && $sl === '') { continue; }
     if ($ma === '') { $loi[] = 'Dòng ' . ($i + 1) . ': chưa chọn sách.'; continue; }
     if (!timTheoMa($sachs, $ma)) { $loi[] = 'Dòng ' . ($i + 1) . ': sách không tồn tại.'; continue; }
-    if (!ctype_digit($sl) || (int)$sl <= 0  ) { $loi[] = 'Dòng ' . ($i + 1) . ': số lượng nhập phải là số nguyên lớn hơn 0.'; continue; }
+    if (!ctype_digit($sl) || (int)$sl <= 0) { $loi[] = 'Dòng ' . ($i + 1) . ': số lượng nhập phải là số nguyên lớn hơn 0.'; continue; }
     $dong[] = ['ma' => $ma, 'sl' => (int)$sl];
 }
 if (count($dong) === 0 && count($loi) === 0) { $loi[] = 'Phiếu nhập cần ít nhất một dòng sách.'; }
 
+$dongForm = [];
+foreach ($dsSach as $i => $m) {   // giữ lại các dòng đã nhập để hiện lại khi có lỗi
+    if (!is_string($m)) { continue; }
+    $dongForm[] = ['ma' => $m, 'sl' => (isset($dsSl[$i]) && is_string($dsSl[$i])) ? $dsSl[$i] : ''];
+}
 $rows = [];
 if (count($loi) === 0) {
     foreach ($dong as $d) {   // ghi lại tồn trước/sau để hiển thị
@@ -28,5 +33,5 @@ if (count($loi) === 0) {
     $loiGhi = guiPhieuNhap($conn, $nhanVien['ma'], $ncc, $dong);
     if ($loiGhi !== null) { $loi[] = $loiGhi; }
 }
-luuKetQua('phieu_nhap', ['ok' => count($loi) === 0, 'ncc' => $ncc, 'loi' => $loi, 'rows' => $rows]);
+luuKetQua('phieu_nhap', ['ok' => count($loi) === 0, 'ncc' => $ncc, 'loi' => $loi, 'rows' => $rows, 'dongForm' => $dongForm]);
 chuyenHuong('kho-lap-phieu-nhap.php');
