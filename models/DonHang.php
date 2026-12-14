@@ -10,6 +10,34 @@ class DonHang
         $this->conn = $conn;
     }
 
+    // [Thêm] Lưu đơn hàng mới của khách (trạng thái mặc định 'cho xac nhan'), trả về mã đơn.
+    // $d: maKhachHang, tenNguoiNhan, soDienThoai, diaChi, phuongThuc (giá trị ENUM), tongTienHang, ghiChu (chuỗi, rỗng = không có).
+    // TongThanhToan do trigger trg_before_insert_donhang tự tính. Lỗi SQL sẽ ném mysqli_sql_exception.
+    public function luuDonHang($d)
+    {
+        $ghiChu = $d['ghiChu'] === '' ? null : $d['ghiChu'];
+        $stmt = $this->conn->prepare(
+            "INSERT INTO DonHang (TenNguoiNhan, SoDienThoaiNhan, DiaChiGiao, PhuongThucThanhToan, TongTienHang, GhiChu, MaKhachHang)
+             VALUES (?, ?, ?, ?, ?, ?, ?)");
+        $stmt->bind_param("ssssdsi", $d['tenNguoiNhan'], $d['soDienThoai'], $d['diaChi'], $d['phuongThuc'],
+                          $d['tongTienHang'], $ghiChu, $d['maKhachHang']);
+        $stmt->execute();
+        $ma = $this->conn->insert_id;
+        $stmt->close();
+        return (int) $ma;
+    }
+
+    // [Thêm] Lấy 1 đơn của đúng khách đó (null nếu không có hoặc không phải của khách này)
+    public function layDonCuaKhach($maDonHang, $maKhachHang)
+    {
+        $stmt = $this->conn->prepare("SELECT * FROM DonHang WHERE MaDonHang = ? AND MaKhachHang = ?");
+        $stmt->bind_param("ii", $maDonHang, $maKhachHang);
+        $stmt->execute();
+        $don = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        return $don ?: null;
+    }
+
     // Chạy câu SQL có 2 dấu ? (từ ngày, đến ngày), trả về giá trị ở ô đầu tiên
     private function laySo($sql, $tuNgay, $denNgay)
     {

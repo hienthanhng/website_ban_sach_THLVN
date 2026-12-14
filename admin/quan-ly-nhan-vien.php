@@ -131,7 +131,7 @@ class UITaoTaiKhoanNhanVien
                         <h1 class="nv-title">Quản lý nhân viên</h1>
                         <p class="nv-sub">Xem danh sách, tạo mới, khóa hoặc mở khóa tài khoản nhân viên</p>
                     </div>
-                    <a class="nv-btn" href="?them=1#form-nv">+ Tạo tài khoản nhân viên</a>
+                    <a class="nv-btn" href="?them=1#form-nv">Tạo tài khoản nhân viên</a>
                 </div>
                 <?php if ($this->thongBao): ?>
                     <div class="nv-tb nv-tb-<?= e($this->thongBao[0]) ?>" role="status"><?= e($this->thongBao[1]) ?></div>

@@ -200,21 +200,14 @@ function layKetQua($khoa)
 
 // ---------- Dùng cho các trang quản trị (form POST) ----------
 
-// Token chống CSRF: in vào mỗi form bằng hàm csrfField(), kiểm tra bằng csrfHopLe()
-function csrfTokenAdmin()
-{
-    if (empty($_SESSION['csrf'])) {
-        $_SESSION['csrf'] = bin2hex(random_bytes(16));
-    }
-    return $_SESSION['csrf'];
-}
-function csrfFieldAdmin()
-{
-    return '<input type="hidden" name="csrf" value="' . e(csrfToken()) . '">';
-}
+// Token chống CSRF: in vào mỗi form bằng csrfField(), kiểm tra bằng csrfHopLe().
+// csrfField() và csrfHopLe() phải dùng CÙNG MỘT token (session 'csrf_staff', ô 'csrf_staff') - xem khối CSRF phía trên.
+// (Trước đây csrfHopLe() so với $_SESSION['csrf'] đã bị xóa khi đăng nhập -> so '' với '' nên luôn "hợp lệ".)
+function csrfTokenAdmin() { return csrfToken(); }
+function csrfFieldAdmin() { return csrfField(); }
 function csrfHopLe()
 {
-    return hash_equals($_SESSION['csrf'] ?? '', (string)($_POST['csrf'] ?? ''));
+    return csrfKiemTra();
 }
 
 // Thông báo 1 lần sau khi xử lý form (loai: 'ok' hoặc 'loi')
