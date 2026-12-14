@@ -177,8 +177,8 @@ include("../layout/header.php");
                     </section>
 
                     <section class="tt-box">
-                        <h2>Ghi chú đơn hàng <span class="tt-tuychon">(không bắt buộc)</span></h2>
-                        <label for="ghi_chu">Lời nhắn cho cửa hàng hoặc đơn vị giao hàng</label>
+                        <h2>Ghi chú đơn hàng</h2>
+                        <label for="ghi_chu">Lời nhắn cho cửa hàng</label>
                         <textarea id="ghi_chu" name="ghi_chu" rows="3" maxlength="<?= CtrlDatHang::GHI_CHU_TOI_DA ?>"
                                   placeholder="Ví dụ: giao giờ hành chính, gọi trước khi giao, gói quà giúp mình..."><?= e($cu['ghi_chu'] ?? $ghiChuDon) ?></textarea>
                         <div class="tt-dem"><span id="ghiChuDem">0</span>/<?= CtrlDatHang::GHI_CHU_TOI_DA ?> ký tự</div>

@@ -172,6 +172,76 @@ include("../layout/header.php");
 ?>
 <link rel="stylesheet" href="<?= BASE_URL ?>css/thong-ke.css">
 <link rel="stylesheet" href="<?= BASE_URL ?>css/admin.css">
+<style>
+/* Kiểu riêng của form tạo tài khoản nhân viên - để trong trang này nên không phụ thuộc bản css/admin.css đang có trên máy */
+.ad-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.ad-btn.lon {
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: 600;
+}
+.ad-form-tao {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 18px;
+    margin-top: 12px;
+}
+.ad-form-tao label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+}
+.ad-form-tao label small {
+    font-weight: 400;
+    font-size: 12px;
+    color: var(--text-2);
+}
+.ad-form-tao input {
+    padding: 9px 12px;
+    border: 1px solid #9db8dd;
+    border-radius: var(--radius);
+    font: inherit;
+    font-weight: 400;
+    background: var(--white);
+}
+.ad-form-tao input:focus {
+    outline: 0;
+    border-color: var(--blue-600);
+    box-shadow: 0 0 0 3px rgba(30, 111, 217, .15);
+}
+.ad-form-nut {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+}
+.ad-loi {
+    margin: 12px 0 0;
+    padding: 10px 12px 10px 28px;
+    background: #fde8e8;
+    color: #9b1c1c;
+    border-radius: var(--radius);
+    font-size: 14px;
+}
+@media (max-width: 720px) {
+    .ad-form-tao {
+        grid-template-columns: 1fr;
+    }
+}
+/* Ô tìm kiếm / lọc vai trò */
+.tk-filter input[type="text"], .tk-filter select { padding: 9px 12px; border: 1px solid #9db8dd; border-radius: var(--radius); font: inherit; background: var(--white); min-width: 220px; }
+.tk-filter input[type="text"]:focus, .tk-filter select:focus { outline: 0; border-color: var(--blue-600); box-shadow: 0 0 0 3px rgba(30,111,217,.15); }
+</style>
 
 <div class="layout admin-page">
     <?php include("../layout/sidebar.php"); ?>
