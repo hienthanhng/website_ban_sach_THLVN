@@ -1,0 +1,87 @@
+/* TRANG KHUYẾN MÃI - customer/khuyen-mai.php (dùng chung banner/khung với danh-muc.css) */
+.km-section-gap { margin-top: 24px; }
+
+.km-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.km-card {
+    display: flex;
+    border: 1px solid #e2eaf4;
+    border-radius: 13px;
+    background: #fff;
+    overflow: hidden;
+    transition: all .25s ease;
+}
+.km-card:hover { border-color: #b5d5f7; transform: translateY(-4px); box-shadow: 0 10px 24px rgba(40,100,170,.14); }
+
+/* Phần mức giảm bên trái */
+.km-left {
+    flex: 0 0 150px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px 16px;
+    background: linear-gradient(135deg, #124b96, #2878d2);
+    color: #fff;
+    text-align: center;
+    border-right: 2px dashed rgba(255,255,255,.55);
+}
+.km-left strong { font-size: 20px; line-height: 1.25; }
+.km-left small  { font-size: 12px; opacity: .92; line-height: 1.4; }
+
+/* Phần chi tiết bên phải */
+.km-right { flex: 1; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.km-code {
+    align-self: flex-start;
+    font-family: 'Be Vietnam Pro', monospace;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #174f91;
+    background: #eaf2ff;
+    border: 1px dashed #2878d2;
+    padding: 5px 12px;
+    border-radius: 8px;
+}
+.km-right ul { margin: 0; padding: 0; list-style: none; font-size: 13px; color: #718096; line-height: 1.7; }
+
+.km-copy {
+    align-self: flex-start;
+    margin-top: auto;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: #1e6fd9;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background .2s;
+}
+.km-copy:hover { background: #1859b0; }
+.km-copy.done  { background: #159b83; }
+
+.km-soon-tag {
+    align-self: flex-start;
+    margin-top: auto;
+    padding: 4px 12px;
+    border-radius: 12px;
+    background: #fff3dc;
+    color: #b87a14;
+    font-size: 12px;
+    font-weight: 700;
+}
+.km-card.soon .km-left { background: linear-gradient(135deg, #7c8a9c, #9aa7b8); }
+.km-card.soon .km-code { color: #6b7280; background: #f1f4f8; border-color: #b8c2cf; }
+
+.km-empty { padding: 35px; text-align: center; color: #718096; background: #f7faff; border-radius: 12px; margin: 0; }
+
+@media (max-width: 1000px) { .km-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px)  {
+    .km-card { flex-direction: column; }
+    .km-left { flex-basis: auto; border-right: 0; border-bottom: 2px dashed rgba(255,255,255,.55); }
+}

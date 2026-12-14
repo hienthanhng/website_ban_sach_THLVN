@@ -490,7 +490,7 @@ document.querySelectorAll('.tb-copy-btn').forEach(function (btn) {
             document.body.appendChild(tmp);
             tmp.select();
             try { document.execCommand('copy'); done(); } catch (e) {}
-            document.body.removeChild(tmp);
+                document.body.removeChild(tmp);
         }
     });
 });

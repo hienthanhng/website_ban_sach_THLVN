@@ -19,7 +19,7 @@ if (isset($_GET['da_dat'])) {
 
 /* LẤY DANH SÁCH SÁCH CẦN THANH TOÁN -> $items (mỗi phần tử có thêm khóa SL = số lượng mua) */
 $items = [];
-$sqlSach = "SELECT MaSach, TenSach, TacGia, GiaBan, AnhBia, SoLuongTon
+$sqlSach = "SELECT MaSach, TenSach, TacGia, GiaBan, AnhBia, SoLuongTon, MaDanhMuc
             FROM Sach
             WHERE MaSach IN (%s) AND TrangThai = 'dang ban' AND TrangThaiDuyet = 'da duyet'";
 
@@ -70,35 +70,74 @@ $stmt->execute();
 $kh = $stmt->get_result()->fetch_assoc() ?: $kh;
 $stmt->close();
 
-/* XÁC NHẬN ĐẶT HÀNG (UIDatHang::xacNhanDatHang -> CtrlDatHang::datHang) */
-$cu = $_SESSION['dat_hang_cu'] ?? [];   // dữ liệu đã nhập lần trước (khi đặt hàng bị lỗi), chỉ dùng 1 lần
+/* XÁC NHẬN ĐẶT HÀNG & MÃ GIẢM GIÁ (UIDatHang::xacNhanDatHang -> CtrlDatHang::datHang / apDungMaGiamGia) */
+$cu = $_SESSION['dat_hang_cu'] ?? [];   // dữ liệu đã nhập lần trước (khi đặt hàng bị lỗi hoặc vừa áp dụng mã), chỉ dùng 1 lần
 unset($_SESSION['dat_hang_cu']);
 
-if ($items && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['xac_nhan'])) {
-    $ten  = trim($_POST['ten'] ?? '');
-    $sdt  = trim($_POST['sdt'] ?? '');
-    $dc   = trim($_POST['dia_chi'] ?? '');
-    $pt   = $_POST['phuong_thuc'] ?? 'cod';
-    $loai = $_POST['pt_khac'] ?? 'chuyen_khoan';
+if ($items && $_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['xac_nhan']) || isset($_POST['ap_dung_ma']) || isset($_POST['bo_ma']))) {
+    $ten    = trim($_POST['ten'] ?? '');
+    $sdt    = trim($_POST['sdt'] ?? '');
+    $dc     = trim($_POST['dia_chi'] ?? '');
+    $pt     = $_POST['phuong_thuc'] ?? 'cod';
+    $loai   = $_POST['pt_khac'] ?? 'chuyen_khoan';
     $ghiChu = is_string($_POST['ghi_chu'] ?? null) ? $_POST['ghi_chu'] : '';
-    $maPt = $pt === 'cod' ? 'cod' : ($loai === 'vi_dien_tu' ? 'vi_dien_tu' : 'chuyen_khoan');
+    $maCode = strtoupper(trim((string)($_POST['ma_code'] ?? '')));
+    $maPt   = $pt === 'cod' ? 'cod' : ($loai === 'vi_dien_tu' ? 'vi_dien_tu' : 'chuyen_khoan');
+
+    $luuTamForm = function (string $codeLuu) use ($ten, $sdt, $dc, $ghiChu, $pt, $loai) {
+        $_SESSION['dat_hang_cu'] = [
+            'ten' => $ten, 'sdt' => $sdt, 'dia_chi' => $dc, 'ghi_chu' => $ghiChu,
+            'phuong_thuc' => $pt, 'pt_khac' => $loai, 'ma_code' => $codeLuu,
+        ];
+    };
 
     if (!csrfHopLe()) {
         datThongBao('loi', 'Phiên làm việc không hợp lệ, hãy thử lại.');
-    } elseif ($ctrlDatHang->datHang($maKH, ['ten' => $ten, 'sdt' => $sdt, 'diaChi' => $dc, 'phuongThuc' => $maPt, 'ghiChu' => $ghiChu], $items)) {
+        $luuTamForm($maCode);
+    } elseif (isset($_POST['bo_ma'])) {
+        unset($_SESSION['ma_giam_gia_checkout']);
+        $luuTamForm('');
+        datThongBao('ok', 'Đã bỏ mã giảm giá.');
+    } elseif (isset($_POST['ap_dung_ma'])) {
+        $kqMa = $ctrlDatHang->apDungMaGiamGia($maCode, $items);
+        if ($kqMa['ok']) {
+            $_SESSION['ma_giam_gia_checkout'] = $kqMa['maCode'];
+            $luuTamForm($kqMa['maCode']);
+            datThongBao('ok', 'Đã áp dụng mã "' . $kqMa['maCode'] . '" (-' . dinhDangTien($kqMa['tienGiam']) . ').');
+        } else {
+            unset($_SESSION['ma_giam_gia_checkout']);
+            $luuTamForm($maCode);
+            datThongBao('loi', $kqMa['loi']);
+        }
+    } elseif ($ctrlDatHang->datHang($maKH, ['ten' => $ten, 'sdt' => $sdt, 'diaChi' => $dc, 'phuongThuc' => $maPt, 'ghiChu' => $ghiChu, 'maCode' => $maCode], $items)) {
         if ($tuGio) {   // đã đặt xong thì bỏ các sách này khỏi giỏ và quên ghi chú nháp
             foreach ($items as $it) { unset($_SESSION['cart'][(int)$it['MaSach']]); }
             unset($_SESSION['ghi_chu_don']);
         }
+        unset($_SESSION['ma_giam_gia_checkout']);
         header("Location: " . BASE_URL . "customer/thanhtoan.php?da_dat=" . $ctrlDatHang->maDonHang);
         exit();
     } else {
         datThongBao('loi', implode(' ', $ctrlDatHang->loi));
-        $_SESSION['dat_hang_cu'] = ['ten' => $ten, 'sdt' => $sdt, 'dia_chi' => $dc, 'ghi_chu' => $ghiChu,
-                                    'phuong_thuc' => $pt, 'pt_khac' => $loai];
+        $luuTamForm($maCode);
     }
     quayLai($queryQuayLai);
 }
+
+$maCodeHienTai = $cu['ma_code'] ?? ($_SESSION['ma_giam_gia_checkout'] ?? '');
+$maApDung = null;
+$tienGiam = 0.0;
+if ($items && $maCodeHienTai !== '') {
+    $kqPreview = $ctrlDatHang->apDungMaGiamGia($maCodeHienTai, $items);
+    if ($kqPreview['ok']) {
+        $maApDung = $kqPreview;
+        $tienGiam = (float)$kqPreview['tienGiam'];
+    } else {
+        unset($_SESSION['ma_giam_gia_checkout']);
+    }
+}
+$tongThanhToan = max(0.0, $tong - $tienGiam);
+$dsMaKhaDung   = $items ? $ctrlDatHang->layMaGiamGiaKhaDung() : [];
 
 $tb = layThongBao();
 $ptCu = $cu['phuong_thuc'] ?? 'cod';
@@ -141,6 +180,11 @@ include("../layout/header.php");
                 <dl class="tt-done-info">
                     <dt>Người nhận</dt><dd><?= e($donVuaDat['TenNguoiNhan']) ?> · <?= e($donVuaDat['SoDienThoaiNhan']) ?></dd>
                     <dt>Địa chỉ giao</dt><dd><?= e($donVuaDat['DiaChiGiao']) ?></dd>
+                    <dt>Tạm tính</dt><dd><?= dinhDangTien($donVuaDat['TongTienHang']) ?></dd>
+                    <?php if ((float)$donVuaDat['TienGiam'] > 0): ?>
+                        <dt>Giảm giá<?= !empty($donVuaDat['MaCode']) ? ' (' . e($donVuaDat['MaCode']) . ')' : '' ?></dt>
+                        <dd>-<?= dinhDangTien($donVuaDat['TienGiam']) ?></dd>
+                    <?php endif; ?>
                     <dt>Tổng thanh toán</dt><dd><b><?= dinhDangTien($donVuaDat['TongThanhToan']) ?></b></dd>
                     <?php if ((string)$donVuaDat['GhiChu'] !== ''): ?>
                         <dt>Ghi chú</dt><dd class="tt-done-note"><?= e($donVuaDat['GhiChu']) ?></dd>
@@ -224,9 +268,53 @@ include("../layout/header.php");
                     </div>
                     <?php endforeach; ?>
                     <p class="tt-note" id="tomTatGhiChu"<?= ($cu['ghi_chu'] ?? $ghiChuDon) === '' ? ' hidden' : '' ?>>Ghi chú: <span id="tomTatGhiChuNoiDung"><?= e($cu['ghi_chu'] ?? $ghiChuDon) ?></span></p>
+
+                    <div class="tt-promo">
+                        <label for="ma_code">Mã giảm giá</label>
+                        <div class="tt-promo-row">
+                            <input type="text" id="ma_code" name="ma_code" maxlength="30"
+                                   value="<?= e($maCodeHienTai) ?>" placeholder="Nhập mã (VD: QNU2026)">
+                            <button type="submit" id="btnApDungMa" name="ap_dung_ma" value="1" class="tt-promo-btn" formnovalidate>Áp dụng</button>
+                        </div>
+
+                        <?php if ($maApDung): ?>
+                            <div class="tt-promo-applied">
+                                <span>✓ Mã <strong><?= e($maApDung['maCode']) ?></strong> (-<?= dinhDangTien($tienGiam) ?>)</span>
+                                <button type="submit" name="bo_ma" value="1" class="tt-promo-remove" formnovalidate>Bỏ mã</button>
+                            </div>
+                        <?php endif; ?>
+
+                        <?php if ($dsMaKhaDung): ?>
+                            <div class="tt-promo-chips">
+                                <small>Mã đang hiệu lực (bấm để áp dụng):</small>
+                                <div class="tt-promo-chip-list">
+                                    <?php foreach ($dsMaKhaDung as $km):
+                                        $giamText = $km['LoaiGiam'] === 'phan tram'
+                                            ? rtrim(rtrim(number_format((float)$km['GiaTriGiam'], 2, ',', '.'), '0'), ',') . '%'
+                                            : dinhDangTien($km['GiaTriGiam']);
+                                    ?>
+                                        <button type="button" class="tt-promo-chip" data-pick-code="<?= e($km['MaCode']) ?>">
+                                            <?= e($km['MaCode']) ?> · Giảm <?= e($giamText) ?>
+                                        </button>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="tt-row-line">
+                        <span>Tạm tính</span>
+                        <b><?= dinhDangTien($tong) ?></b>
+                    </div>
+                    <?php if ($tienGiam > 0): ?>
+                        <div class="tt-row-line discount">
+                            <span>Giảm giá (<?= e($maApDung['maCode']) ?>)</span>
+                            <b>-<?= dinhDangTien($tienGiam) ?></b>
+                        </div>
+                    <?php endif; ?>
                     <div class="tt-total">
                         <span>Tổng thanh toán</span>
-                        <b><?= dinhDangTien($tong) ?></b>
+                        <b><?= dinhDangTien($tongThanhToan) ?></b>
                     </div>
                     <button type="submit" name="xac_nhan" value="1" class="tt-btn">Xác nhận đặt hàng</button>
                     <?php if ($tuGio): ?>
@@ -258,6 +346,18 @@ include("../layout/header.php");
                 o.addEventListener('input', capNhat);
                 capNhat();
             })();
+
+            // Bấm chip mã giảm giá -> điền vào ô mã và tự bấm nút Áp dụng
+            document.querySelectorAll('.tt-promo-chip').forEach(function (chip) {
+                chip.addEventListener('click', function () {
+                    var inp = document.getElementById('ma_code');
+                    var btn = document.getElementById('btnApDungMa');
+                    if (inp && btn) {
+                        inp.value = chip.getAttribute('data-pick-code') || '';
+                        btn.click();
+                    }
+                });
+            });
             </script>
         <?php endif; ?>
     </main>

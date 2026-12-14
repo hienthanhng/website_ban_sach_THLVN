@@ -2,10 +2,10 @@
 require_once(__DIR__ . "/../models/DonHang.php");
 require_once(__DIR__ . "/../models/ChiTietDonHang.php");
 
-/** Lớp điều khiển CtrlDatHang (theo báo cáo): donHangModel, chiTietDonHangModel; phương thức datHang().
+/** Lớp điều khiển CtrlDatHang (theo báo cáo): donHangModel, chiTietDonHangModel; phương thức datHang(), apDungMaGiamGia().
  *  Nhận thông tin từ giao diện UIDatHang (xacNhanDiaChi, chonHinhThucThanhToan, xacNhanDatHang), kiểm tra rồi lưu đơn.
- *  [Thêm] Ghi chú đơn hàng (tùy chọn, tối đa GHI_CHU_TOI_DA ký tự) được kiểm tra và lưu vào DonHang.GhiChu.
- *  Chưa làm: apDungMaGiamGia(), theoDoiTrangThai(), huyDon(). */
+ *  [Thêm] Ghi chú đơn hàng (tùy chọn, tối đa GHI_CHU_TOI_DA ký tự) và áp dụng mã giảm giá (KhuyenMai).
+ *  Chưa làm: theoDoiTrangThai(), huyDon(). */
 class CtrlDatHang
 {
     const GHI_CHU_TOI_DA = 500;
@@ -38,6 +38,124 @@ class CtrlDatHang
         return trim(str_replace("\r\n", "\n", (string) $ghiChu));
     }
 
+    // Lấy danh sách mã giảm giá đang có hiệu lực để gợi ý cho khách hàng ở trang thanh toán
+    public function layMaGiamGiaKhaDung(): array
+    {
+        $sql = "SELECT k.MaKhuyenMai, k.MaCode, k.LoaiGiam, k.GiaTriGiam, k.DonToiThieu,
+                       k.SoLuong, k.NgayKetThuc, k.MaDanhMuc, d.TenDanhMuc,
+                       (SELECT COUNT(*) FROM DonHang h
+                         WHERE h.MaKhuyenMai = k.MaKhuyenMai AND h.TrangThai <> 'da huy') AS DaDung
+                  FROM KhuyenMai k
+                  LEFT JOIN DanhMuc d ON d.MaDanhMuc = k.MaDanhMuc
+                 WHERE k.TrangThai = 'con hieu luc'
+                   AND k.NgayBatDau <= NOW()
+                   AND k.NgayKetThuc >= NOW()
+                   AND k.SoLuong > (SELECT COUNT(*) FROM DonHang h2
+                                     WHERE h2.MaKhuyenMai = k.MaKhuyenMai AND h2.TrangThai <> 'da huy')
+                 ORDER BY k.NgayBatDau DESC, k.MaKhuyenMai DESC";
+        $rs = $this->conn->query($sql);
+        return $rs ? $rs->fetch_all(MYSQLI_ASSOC) : [];
+    }
+
+    /** Kiểm tra và tính số tiền giảm cho mã code trên danh sách sách ($dong: MaSach, SL, GiaBan, MaDanhMuc).
+     *  Trả về ['ok' => true, 'maKhuyenMai' => int, 'maCode' => string, 'tienGiam' => float, ...]
+     *  hoặc ['ok' => false, 'loi' => string]. */
+    public function apDungMaGiamGia(string $maCode, array $dong, bool $khoaDong = false): array
+    {
+        $code = strtoupper(trim($maCode));
+        if ($code === '') {
+            return ['ok' => false, 'loi' => 'Vui lòng nhập mã giảm giá.'];
+        }
+        if (!$dong) {
+            return ['ok' => false, 'loi' => 'Đơn hàng chưa có sách nào.'];
+        }
+
+        $sql = "SELECT k.MaKhuyenMai, k.MaCode, k.LoaiGiam, k.GiaTriGiam, k.DonToiThieu,
+                       k.SoLuong, k.NgayBatDau, k.NgayKetThuc, k.TrangThai, k.MaDanhMuc,
+                       d.TenDanhMuc
+                  FROM KhuyenMai k
+                  LEFT JOIN DanhMuc d ON d.MaDanhMuc = k.MaDanhMuc
+                 WHERE k.MaCode = ?
+                 LIMIT 1" . ($khoaDong ? " FOR UPDATE" : "");
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bind_param("s", $code);
+        $stmt->execute();
+        $km = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$km) {
+            return ['ok' => false, 'loi' => 'Mã giảm giá "' . $code . '" không tồn tại.'];
+        }
+        if ($km['TrangThai'] === 'ngung') {
+            return ['ok' => false, 'loi' => 'Mã giảm giá "' . $code . '" đã ngừng hoạt động.'];
+        }
+
+        $bayGio = time();
+        if ($km['TrangThai'] === 'het han' || $bayGio > strtotime($km['NgayKetThuc'])) {
+            return ['ok' => false, 'loi' => 'Mã giảm giá "' . $code . '" đã hết hạn sử dụng.'];
+        }
+        if ($bayGio < strtotime($km['NgayBatDau'])) {
+            return ['ok' => false, 'loi' => 'Mã giảm giá "' . $code . '" chưa đến thời gian áp dụng.'];
+        }
+
+        $stDem = $this->conn->prepare(
+            "SELECT COUNT(*) FROM DonHang WHERE MaKhuyenMai = ? AND TrangThai <> 'da huy'"
+        );
+        $maKM = (int) $km['MaKhuyenMai'];
+        $stDem->bind_param("i", $maKM);
+        $stDem->execute();
+        $daDung = (int) $stDem->get_result()->fetch_row()[0];
+        $stDem->close();
+
+        if ($daDung >= (int) $km['SoLuong']) {
+            return ['ok' => false, 'loi' => 'Mã giảm giá "' . $code . '" đã hết lượt sử dụng.'];
+        }
+
+        $maDanhMucKM = $km['MaDanhMuc'] !== null ? (int) $km['MaDanhMuc'] : null;
+        $tongHang = 0.0;
+        $tienApDung = 0.0;
+        foreach ($dong as $d) {
+            $thanhTien = (float) $d['GiaBan'] * (int) $d['SL'];
+            $tongHang += $thanhTien;
+            if ($maDanhMucKM === null || (int) ($d['MaDanhMuc'] ?? 0) === $maDanhMucKM) {
+                $tienApDung += $thanhTien;
+            }
+        }
+
+        if ($maDanhMucKM !== null && $tienApDung <= 0) {
+            return [
+                'ok'  => false,
+                'loi' => 'Mã "' . $code . '" chỉ áp dụng cho sách thuộc danh mục "' . ($km['TenDanhMuc'] ?? '') . '".',
+            ];
+        }
+
+        $donToiThieu = (float) $km['DonToiThieu'];
+        if ($tienApDung < $donToiThieu) {
+            $phamVi = $maDanhMucKM !== null ? ' (thuộc danh mục "' . ($km['TenDanhMuc'] ?? '') . '")' : '';
+            return [
+                'ok'  => false,
+                'loi' => 'Đơn hàng cần tối thiểu ' . number_format($donToiThieu, 0, ',', '.') . ' đ' . $phamVi . ' để áp dụng mã "' . $code . '".',
+            ];
+        }
+
+        if ($km['LoaiGiam'] === 'phan tram') {
+            $tienGiam = round($tienApDung * ((float) $km['GiaTriGiam'] / 100));
+        } else {
+            $tienGiam = (float) $km['GiaTriGiam'];
+        }
+        $tienGiam = max(0.0, min($tienApDung, $tienGiam));
+
+        return [
+            'ok'          => true,
+            'maKhuyenMai' => $maKM,
+            'maCode'      => $km['MaCode'],
+            'loaiGiam'    => $km['LoaiGiam'],
+            'giaTriGiam'  => (float) $km['GiaTriGiam'],
+            'tenDanhMuc'  => $km['TenDanhMuc'],
+            'tienGiam'    => $tienGiam,
+        ];
+    }
+
     // Kiểm tra thông tin đặt hàng ($tt: ten, sdt, diaChi, phuongThuc, ghiChu). Trả về true nếu hợp lệ, lỗi nằm trong $loi.
     public function kiemTraThongTin($tt)
     {
@@ -60,12 +178,14 @@ class CtrlDatHang
         return !$loi;
     }
 
-    // Tạo đơn hàng: $maKhachHang, $tt (xem kiemTraThongTin), $dong (các dòng sách: MaSach, SL, GiaBan lấy từ CSDL).
+    // Tạo đơn hàng: $maKhachHang, $tt (xem kiemTraThongTin + tùy chọn maCode), $dong (các dòng sách: MaSach, SL, GiaBan, MaDanhMuc lấy từ CSDL).
     // Ghi DonHang + ChiTietDonHang trong một transaction. Trả về true nếu lưu được (mã đơn ở $maDonHang).
     public function datHang($maKhachHang, $tt, $dong)
     {
         $this->maDonHang = 0;
         $tt['ghiChu'] = $this->chuanHoaGhiChu($tt['ghiChu'] ?? '');
+        $maCode = strtoupper(trim((string) ($tt['maCode'] ?? '')));
+
         if (!$dong) {
             $this->loi = ['Đơn hàng chưa có sách nào.'];
             return false;
@@ -75,8 +195,23 @@ class CtrlDatHang
         }
         $tong = 0;
         foreach ($dong as $d) { $tong += (float) $d['GiaBan'] * (int) $d['SL']; }
+
         try {
             $this->conn->begin_transaction();
+
+            $tienGiam    = 0.0;
+            $maKhuyenMai = null;
+            if ($maCode !== '') {
+                $kqMa = $this->apDungMaGiamGia($maCode, $dong, true);
+                if (!$kqMa['ok']) {
+                    $this->conn->rollback();
+                    $this->loi = [$kqMa['loi']];
+                    return false;
+                }
+                $tienGiam    = (float) $kqMa['tienGiam'];
+                $maKhuyenMai = (int) $kqMa['maKhuyenMai'];
+            }
+
             $ma = $this->donHangModel->luuDonHang([
                 'maKhachHang'  => (int) $maKhachHang,
                 'tenNguoiNhan' => $tt['ten'],
@@ -84,6 +219,8 @@ class CtrlDatHang
                 'diaChi'       => $tt['diaChi'],
                 'phuongThuc'   => self::PHUONG_THUC[$tt['phuongThuc']],
                 'tongTienHang' => $tong,
+                'tienGiam'     => $tienGiam,
+                'maKhuyenMai'  => $maKhuyenMai,
                 'ghiChu'       => $tt['ghiChu'],
             ]);
             $this->chiTietDonHangModel->luuChiTiet($ma, $dong);

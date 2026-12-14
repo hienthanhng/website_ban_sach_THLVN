@@ -1,0 +1,105 @@
+/* TRANG GIỎ HÀNG - customer/gio-hang.php */
+.gh-grid { display:grid; grid-template-columns:1fr 380px; gap:20px; align-items:start; }
+.gh-card { background:#fff; border-radius:14px; border:1px solid #d6e6fb; box-shadow:0 3px 12px rgba(15,47,92,.06); color:#1b2a3d; }
+.gh-head { font-size:24px; font-weight:500; margin:0; padding:18px 22px; border-bottom:1px solid #d9d9d9; }
+.gh-body { padding:20px 22px 24px; }
+.gh-count { margin:0 0 22px; font-size:17px; }
+.gh-group { font-size:30px; font-weight:500; margin:0 0 18px 14px; }
+
+/* Một dòng sản phẩm */
+.gh-item { display:grid; grid-template-columns:130px 1fr 190px; gap:14px; padding:6px 16px 26px 14px; }
+.gh-thumb { position:relative; padding:0 0 0 14px; }
+.gh-thumb img, .gh-noimg { width:118px; height:120px; object-fit:contain; background:#f4f4f4; display:block; }
+.gh-noimg { display:flex; align-items:center; justify-content:center; font-size:40px; background:#eaf2ff; }
+.gh-thumb form { margin:0; }
+.gh-del { position:absolute; top:-6px; left:0; width:30px; height:30px; border:0; border-radius:50%; background:#9aa3b5; color:#fff; font-size:11px; font-weight:700; cursor:pointer; }
+.gh-del:hover { background:#d93025; }
+.gh-info { min-width:0; }
+.gh-name { display:block; font-size:19px; font-weight:500; color:#222; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.gh-name:hover { color:#1859b0; }
+.gh-unit { margin-top:14px; font-size:24px; font-weight:700; color:#8a94a6; }
+.gh-right { display:flex; flex-direction:column; align-items:flex-end; gap:14px; }
+.gh-line { font-size:21px; font-weight:700; }
+
+/* Ô số lượng: − số + */
+.gh-qty { display:inline-flex; align-items:stretch; margin:0; background:#f2f4f6; }
+.gh-qty button { width:44px; height:42px; border:0; background:#f2f4f6; color:#555; font-size:22px; cursor:pointer; }
+.gh-qty button:hover { background:#e3e8ee; }
+.gh-qty-num { min-width:50px; display:flex; align-items:center; justify-content:center; background:#fff; font-size:19px; font-weight:600; }
+
+/* Ghi chú */
+.gh-note { background:#f2f5f7; padding:22px; margin-top:6px; }
+.gh-note label { display:block; font-weight:700; font-size:17px; margin-bottom:14px; }
+.gh-note textarea { width:100%; border:1px solid #d9dde3; border-radius:10px; padding:14px; font:inherit; font-size:15px; background:#fff; resize:vertical; }
+
+/* Cột phải: Thông tin đơn hàng (thiết kế lại) */
+.gh-summary { padding:22px; position:sticky; top:calc(var(--header-h, 76px) + 16px); display:flex; flex-direction:column; gap:14px; }
+.gh-sum-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding-bottom:12px; border-bottom:1px solid #e4eefb; }
+.gh-sum-title { font-family:'Lora',serif; font-size:22px; font-weight:700; margin:0; color:var(--blue-900, #0f2f5c); }
+.gh-sum-sub { margin:4px 0 0; font-size:12px; color:var(--text-2, #3b5578); }
+.gh-sum-pill { flex-shrink:0; padding:4px 10px; border-radius:999px; background:var(--blue-50, #eaf3ff); color:var(--blue-700, #1859b0); font-size:12px; font-weight:700; }
+
+/* Danh sách tóm tắt sách trong đơn */
+.gh-sum-items { list-style:none; margin:0; padding:0 0 12px; border-bottom:1px solid #edf2fa; display:flex; flex-direction:column; gap:8px; max-height:175px; overflow-y:auto; }
+.gh-sum-items li { display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:13px; }
+.gh-sum-item-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text, #1b2a3d); }
+.gh-sum-item-name small { color:var(--text-2, #3b5578); font-weight:700; }
+.gh-sum-items strong { flex-shrink:0; font-size:13px; color:var(--blue-900, #0f2f5c); }
+
+/* Mã giảm giá */
+.gh-promo-form { display:flex; flex-direction:column; gap:8px; padding:12px; background:#f7faff; border:1px solid #dce8f8; border-radius:10px; }
+.gh-promo-form label { font-size:13px; font-weight:700; color:var(--blue-900, #0f2f5c); }
+.gh-promo-row { display:flex; gap:8px; }
+.gh-promo-row input[type=text] { flex:1; min-width:0; padding:9px 11px; border:1px solid #cfe0f7; border-radius:8px; font:inherit; font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.4px; background:#fff; }
+.gh-promo-row input[type=text]:focus { outline:2px solid var(--blue-600, #1e6fd9); border-color:transparent; }
+.gh-promo-apply { padding:9px 14px; border:0; border-radius:8px; background:var(--blue-600, #1e6fd9); color:#fff; font-size:13px; font-weight:700; white-space:nowrap; }
+.gh-promo-apply:hover { background:var(--blue-700, #1859b0); }
+.gh-promo-applied { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 10px; border-radius:8px; background:#e0f7f1; color:#0e6b5a; font-size:12px; }
+.gh-promo-remove { padding:3px 8px; border:1px solid #0e6b5a; border-radius:6px; background:transparent; color:#0e6b5a; font-size:11px; font-weight:700; }
+.gh-promo-remove:hover { background:#c7efe4; }
+.gh-promo-chips { display:flex; flex-direction:column; gap:5px; }
+.gh-promo-chips small { font-size:11px; color:var(--text-2, #3b5578); }
+.gh-promo-chip-list { display:flex; flex-wrap:wrap; gap:6px; }
+.gh-promo-chip { padding:4px 8px; border:1px dashed #d98200; border-radius:6px; background:#fffaf0; color:#9a6000; font-size:11px; font-weight:700; }
+.gh-promo-chip:hover { background:#fff1d6; }
+
+/* Chi tiết tạm tính / giảm giá / ship */
+.gh-breakdown { display:flex; flex-direction:column; gap:8px; padding-top:2px; }
+.gh-line-row { display:flex; justify-content:space-between; align-items:center; font-size:14px; color:var(--text-2, #3b5578); }
+.gh-line-row strong { color:var(--text, #1b2a3d); }
+.gh-line-row.discount strong { color:#0e6b5a; }
+.gh-free { color:#138a63 !important; }
+
+/* Tổng cộng */
+.gh-total { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:14px 0; border-top:1px solid #e4eefb; border-bottom:1px solid #e4eefb; }
+.gh-total span { display:block; font-weight:700; font-size:15px; color:var(--blue-900, #0f2f5c); }
+.gh-total small { display:block; font-size:11px; color:var(--text-2, #3b5578); margin-top:2px; }
+.gh-total b { font-size:24px; color:var(--red, #d93025); white-space:nowrap; }
+.gh-sum-empty { padding:16px 12px; text-align:center; background:#f7faff; border-radius:10px; font-size:13px; color:var(--text-2, #3b5578); }
+.gh-sum-empty p { margin:0; }
+
+/* Nút thanh toán & tiếp tục */
+.gh-pay-form { margin:0; }
+.gh-pay { width:100%; padding:14px 18px; border:0; border-radius:10px; background:var(--blue-600, #1e6fd9); color:#fff; font-size:15px; font-weight:700; cursor:pointer; transition:background .15s, transform .1s; }
+.gh-pay:hover:not([disabled]) { background:var(--blue-700, #1859b0); }
+.gh-pay[disabled] { background:#cbd5e1; color:#64748b; cursor:not-allowed; }
+.gh-continue { display:block; text-align:center; font-size:13px; font-weight:600; color:var(--blue-600, #1e6fd9); padding:4px 0; }
+.gh-continue:hover { text-decoration:underline; }
+
+/* Cam kết dịch vụ */
+.gh-perks { list-style:none; margin:2px 0 0; padding:12px 0 0; border-top:1px dashed #dce8f8; display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--text-2, #3b5578); }
+
+/* Giỏ trống / thông báo */
+.gh-empty { text-align:center; padding:40px 10px; }
+.gh-link-btn { display:inline-block; padding:11px 22px; border-radius:8px; background:#1e6fd9; color:#fff; font-weight:700; font-size:14px; }
+.gh-flash { padding:12px 16px; border-radius:10px; font-size:14px; }
+.gh-flash.ok { background:#e0f7f1; color:#0e6b5a; }
+.gh-flash.loi { background:#fde8e6; color:#a5221a; }
+
+@media (max-width:1000px) { .gh-grid { grid-template-columns:1fr; } .gh-summary { position:static; } }
+@media (max-width:640px) {
+    .gh-item { grid-template-columns:96px 1fr; }
+    .gh-right { grid-column:1 / -1; flex-direction:row; justify-content:space-between; align-items:center; }
+    .gh-group { font-size:24px; }
+    .gh-thumb img, .gh-noimg { width:84px; height:96px; }
+}

@@ -11,16 +11,18 @@ class DonHang
     }
 
     // [Thêm] Lưu đơn hàng mới của khách (trạng thái mặc định 'cho xac nhan'), trả về mã đơn.
-    // $d: maKhachHang, tenNguoiNhan, soDienThoai, diaChi, phuongThuc (giá trị ENUM), tongTienHang, ghiChu (chuỗi, rỗng = không có).
+    // $d: maKhachHang, tenNguoiNhan, soDienThoai, diaChi, phuongThuc (giá trị ENUM), tongTienHang, tienGiam, maKhuyenMai, ghiChu.
     // TongThanhToan do trigger trg_before_insert_donhang tự tính. Lỗi SQL sẽ ném mysqli_sql_exception.
     public function luuDonHang($d)
     {
-        $ghiChu = $d['ghiChu'] === '' ? null : $d['ghiChu'];
+        $ghiChu      = $d['ghiChu'] === '' ? null : $d['ghiChu'];
+        $tienGiam    = (float) ($d['tienGiam'] ?? 0);
+        $maKhuyenMai = !empty($d['maKhuyenMai']) ? (int) $d['maKhuyenMai'] : null;
         $stmt = $this->conn->prepare(
-            "INSERT INTO DonHang (TenNguoiNhan, SoDienThoaiNhan, DiaChiGiao, PhuongThucThanhToan, TongTienHang, GhiChu, MaKhachHang)
-             VALUES (?, ?, ?, ?, ?, ?, ?)");
-        $stmt->bind_param("ssssdsi", $d['tenNguoiNhan'], $d['soDienThoai'], $d['diaChi'], $d['phuongThuc'],
-                          $d['tongTienHang'], $ghiChu, $d['maKhachHang']);
+            "INSERT INTO DonHang (TenNguoiNhan, SoDienThoaiNhan, DiaChiGiao, PhuongThucThanhToan, TongTienHang, TienGiam, GhiChu, MaKhachHang, MaKhuyenMai)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        $stmt->bind_param("ssssddsii", $d['tenNguoiNhan'], $d['soDienThoai'], $d['diaChi'], $d['phuongThuc'],
+                          $d['tongTienHang'], $tienGiam, $ghiChu, $d['maKhachHang'], $maKhuyenMai);
         $stmt->execute();
         $ma = $this->conn->insert_id;
         $stmt->close();
@@ -30,7 +32,12 @@ class DonHang
     // [Thêm] Lấy 1 đơn của đúng khách đó (null nếu không có hoặc không phải của khách này)
     public function layDonCuaKhach($maDonHang, $maKhachHang)
     {
-        $stmt = $this->conn->prepare("SELECT * FROM DonHang WHERE MaDonHang = ? AND MaKhachHang = ?");
+        $stmt = $this->conn->prepare(
+            "SELECT d.*, k.MaCode
+               FROM DonHang d
+               LEFT JOIN KhuyenMai k ON k.MaKhuyenMai = d.MaKhuyenMai
+              WHERE d.MaDonHang = ? AND d.MaKhachHang = ?"
+        );
         $stmt->bind_param("ii", $maDonHang, $maKhachHang);
         $stmt->execute();
         $don = $stmt->get_result()->fetch_assoc();

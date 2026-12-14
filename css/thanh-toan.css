@@ -45,3 +45,21 @@
 .tt-done-info dt { color:#718096; }
 .tt-done-info dd { margin:0; overflow-wrap:anywhere; }
 .tt-done-note { white-space:pre-line; }
+
+/* Mã giảm giá ở trang thanh toán */
+.tt-promo { margin-top:8px; padding-top:12px; border-top:1px solid #edf1f6; display:flex; flex-direction:column; gap:8px; }
+.tt-promo-row { display:flex; gap:8px; }
+.tt-promo-row input[type=text] { flex:1; min-width:0; text-transform:uppercase; font-weight:600; letter-spacing:.4px; }
+.tt-promo-btn { padding:10px 14px; border:0; border-radius:8px; background:#1e6fd9; color:#fff; font-weight:700; font-size:13px; white-space:nowrap; }
+.tt-promo-btn:hover { background:#1859b0; }
+.tt-promo-applied { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:8px; background:#e0f7f1; color:#0e6b5a; font-size:13px; }
+.tt-promo-remove { padding:4px 9px; border:1px solid #0e6b5a; border-radius:6px; background:transparent; color:#0e6b5a; font-size:12px; font-weight:700; }
+.tt-promo-remove:hover { background:#c7efe4; }
+.tt-promo-chips { display:flex; flex-direction:column; gap:6px; }
+.tt-promo-chips small { color:#718096; font-size:12px; }
+.tt-promo-chip-list { display:flex; flex-wrap:wrap; gap:6px; }
+.tt-promo-chip { padding:5px 9px; border:1px dashed #d98200; border-radius:7px; background:#fffaf0; color:#9a6000; font-size:12px; font-weight:600; text-align:left; }
+.tt-promo-chip:hover { background:#fff1d6; }
+.tt-row-line { display:flex; justify-content:space-between; align-items:center; font-size:14px; color:#3b5578; }
+.tt-row-line.discount b { color:#0e6b5a; }
+.tt-total { margin-top:4px; padding-top:10px; border-top:1px solid #edf1f6; }

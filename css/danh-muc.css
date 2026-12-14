@@ -1,3 +1,4 @@
+
 /* =====================================
    TRANG DANH MUC SACH - CUSTOMER
 ===================================== */
@@ -160,7 +161,7 @@
     gap: 8px;
 }
 
-.dm-card-bottom>span {
+.dm-card-bottom > span {
     font-size: 12px;
     color: #718096;
 }
@@ -178,7 +179,7 @@
 }
 
 /* Khong co danh muc */
-.dm-grid>p {
+.dm-grid > p {
     grid-column: 1 / -1;
     padding: 35px;
     text-align: center;
@@ -253,7 +254,7 @@
     position: relative;
     z-index: 1;
     background: linear-gradient(135deg, #ffffff40, #ffffff15);
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    border: 1px solid rgba(255,255,255,0.25);
 }
 
 /* Thêm đường màu trên đầu mỗi thẻ */
