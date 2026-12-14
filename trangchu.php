@@ -1,7 +1,6 @@
 <?php
 // Trang chủ cho khách ghé thăm và khách hàng.
 // Gồm: banner, danh mục, sách mới, sách được đánh giá cao, ưu đãi đang chạy.
-// Liên hệ nằm ở footer (chỉ trang này bật: $footerLienHe = true).
 include __DIR__ . "/layout/header.php";
 
 // Chỉ lấy sách đã duyệt và đang bán (giống trang tìm kiếm)
@@ -214,7 +213,6 @@ function moTaGiam(array $k): string
 </div>
 
 <?php
-$footerLienHe = true;   // chỉ trang chủ hiện khối Liên hệ ở footer
 if ($dsBanner && count($dsBanner) > 1) {
     echo '<script src="' . BASE_URL . 'assets/js/trang-chu.js"></script>';
 }

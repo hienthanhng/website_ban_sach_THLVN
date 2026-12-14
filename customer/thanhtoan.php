@@ -1,13 +1,21 @@
 <?php
-// Trang thanh toán - BẢN DEMO GIAO DIỆN (chưa xử lý logic thanh toán, chưa lưu đơn hàng).
-// Nhận từ trang chi tiết sách: id (mã sách) và so_luong.
+// Trang đặt hàng (lớp biên UIDatHang trong báo cáo): xacNhanDiaChi, [Thêm] nhập ghi chú đơn hàng, chonHinhThucThanhToan, xacNhanDatHang.
+// Xử lý lưu đơn: controllers/CtrlDatHang.php -> datHang(). Nhận từ trang chi tiết sách: id (mã sách) và so_luong.
 require_once __DIR__ . "/../both/auth_check.php";
 require_once __DIR__ . "/../functions.php";
+require_once __DIR__ . "/../controllers/CtrlDatHang.php";
 requireRole(ROLE_CUSTOMER);   // chưa đăng nhập -> chuyển sang trang đăng nhập
 
 $tuGio   = !empty($_REQUEST['tu_gio']);            // true: thanh toán cả giỏ hàng; false: mua ngay 1 cuốn
 $maSach  = (int)($_REQUEST['id'] ?? 0);
 $soLuongYeuCau = max(1, (int)($_REQUEST['so_luong'] ?? 1));
+$ctrlDatHang = new CtrlDatHang($conn);
+
+/* ĐƠN VỪA ĐẶT XONG (sau khi xacNhanDatHang chuyển về ?da_dat=mã đơn): chỉ hiện đơn của đúng khách này */
+$donVuaDat = null;
+if (isset($_GET['da_dat'])) {
+    $donVuaDat = $ctrlDatHang->donHangModel->layDonCuaKhach((int)$_GET['da_dat'], (int)$_SESSION['user_id']);
+}
 
 /* LẤY DANH SÁCH SÁCH CẦN THANH TOÁN -> $items (mỗi phần tử có thêm khóa SL = số lượng mua) */
 $items = [];
@@ -50,7 +58,7 @@ if ($tuGio) {
 
 $tong = 0;
 foreach ($items as $it) { $tong += (float)$it['GiaBan'] * $it['SL']; }
-$ghiChuDon = $tuGio ? ($_SESSION['ghi_chu_don'] ?? '') : '';
+$ghiChuDon = $tuGio ? ($_SESSION['ghi_chu_don'] ?? '') : '';   // ghi chú nháp từ trang giỏ hàng (nếu có)
 $queryQuayLai = $tuGio ? 'tu_gio=1' : 'id=' . $maSach . '&so_luong=' . ($items[0]['SL'] ?? 1);
 
 /* THÔNG TIN NHẬN HÀNG MẶC ĐỊNH (từ hồ sơ khách hàng) */
@@ -62,32 +70,42 @@ $stmt->execute();
 $kh = $stmt->get_result()->fetch_assoc() ?: $kh;
 $stmt->close();
 
-/* XÁC NHẬN ĐẶT HÀNG (DEMO: chỉ kiểm tra dữ liệu và báo thông báo) */
+/* XÁC NHẬN ĐẶT HÀNG (UIDatHang::xacNhanDatHang -> CtrlDatHang::datHang) */
+$cu = $_SESSION['dat_hang_cu'] ?? [];   // dữ liệu đã nhập lần trước (khi đặt hàng bị lỗi), chỉ dùng 1 lần
+unset($_SESSION['dat_hang_cu']);
+
 if ($items && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['xac_nhan'])) {
     $ten  = trim($_POST['ten'] ?? '');
     $sdt  = trim($_POST['sdt'] ?? '');
     $dc   = trim($_POST['dia_chi'] ?? '');
     $pt   = $_POST['phuong_thuc'] ?? 'cod';
     $loai = $_POST['pt_khac'] ?? 'chuyen_khoan';
+    $ghiChu = is_string($_POST['ghi_chu'] ?? null) ? $_POST['ghi_chu'] : '';
+    $maPt = $pt === 'cod' ? 'cod' : ($loai === 'vi_dien_tu' ? 'vi_dien_tu' : 'chuyen_khoan');
 
     if (!csrfHopLe()) {
         datThongBao('loi', 'Phiên làm việc không hợp lệ, hãy thử lại.');
-    } elseif ($ten === '' || $sdt === '' || $dc === '') {
-        datThongBao('loi', 'Vui lòng nhập đầy đủ thông tin nhận hàng.');
-    } else {
-        if ($pt === 'cod') {
-            $tenPt = 'Thanh toán khi nhận hàng';
-        } else {
-            $tenPt = $loai === 'vi_dien_tu' ? 'Ví điện tử' : 'Chuyển khoản ngân hàng';
+    } elseif ($ctrlDatHang->datHang($maKH, ['ten' => $ten, 'sdt' => $sdt, 'diaChi' => $dc, 'phuongThuc' => $maPt, 'ghiChu' => $ghiChu], $items)) {
+        if ($tuGio) {   // đã đặt xong thì bỏ các sách này khỏi giỏ và quên ghi chú nháp
+            foreach ($items as $it) { unset($_SESSION['cart'][(int)$it['MaSach']]); }
+            unset($_SESSION['ghi_chu_don']);
         }
-        datThongBao('ok', 'DEMO: đã chọn "' . $tenPt . '". Chức năng thanh toán chưa được xử lý, chưa tạo đơn hàng.');
+        header("Location: " . BASE_URL . "customer/thanhtoan.php?da_dat=" . $ctrlDatHang->maDonHang);
+        exit();
+    } else {
+        datThongBao('loi', implode(' ', $ctrlDatHang->loi));
+        $_SESSION['dat_hang_cu'] = ['ten' => $ten, 'sdt' => $sdt, 'dia_chi' => $dc, 'ghi_chu' => $ghiChu,
+                                    'phuong_thuc' => $pt, 'pt_khac' => $loai];
     }
     quayLai($queryQuayLai);
 }
 
 $tb = layThongBao();
+$ptCu = $cu['phuong_thuc'] ?? 'cod';
 
-if ($tuGio) {
+if ($donVuaDat) {
+    $breadcrumb = [['Trang chủ', 'trangchu.php'], ['Đặt hàng thành công', null]];
+} elseif ($tuGio) {
     $breadcrumb = [['Trang chủ', 'trangchu.php'], ['Giỏ hàng', 'customer/gio-hang.php'], ['Thanh toán', null]];
 } elseif ($items) {
     $breadcrumb = [
@@ -115,14 +133,28 @@ include("../layout/header.php");
             <div class="tt-flash <?= e($tb[0]) ?>" role="alert"><?= e($tb[1]) ?></div>
         <?php endif; ?>
 
-        <?php if (!$items): ?>
+        <?php if ($donVuaDat): ?>
+            <div class="tt-box tt-done">
+                <div class="tt-done-icon" aria-hidden="true">✔</div>
+                <h1 class="tt-title">Đặt hàng thành công</h1>
+                <p>Mã đơn hàng của bạn: <b>#<?= (int)$donVuaDat['MaDonHang'] ?></b>. Cửa hàng sẽ xác nhận đơn sớm nhất có thể.</p>
+                <dl class="tt-done-info">
+                    <dt>Người nhận</dt><dd><?= e($donVuaDat['TenNguoiNhan']) ?> · <?= e($donVuaDat['SoDienThoaiNhan']) ?></dd>
+                    <dt>Địa chỉ giao</dt><dd><?= e($donVuaDat['DiaChiGiao']) ?></dd>
+                    <dt>Tổng thanh toán</dt><dd><b><?= dinhDangTien($donVuaDat['TongThanhToan']) ?></b></dd>
+                    <?php if ((string)$donVuaDat['GhiChu'] !== ''): ?>
+                        <dt>Ghi chú</dt><dd class="tt-done-note"><?= e($donVuaDat['GhiChu']) ?></dd>
+                    <?php endif; ?>
+                </dl>
+                <a class="tt-btn" href="<?= BASE_URL ?>trangchu.php">Tiếp tục mua sách</a>
+            </div>
+        <?php elseif (!$items): ?>
             <div class="tt-box tt-empty">
                 <p><?= $tuGio ? 'Giỏ hàng của bạn đang trống.' : 'Không tìm thấy sách cần mua.' ?></p>
                 <a class="tt-btn" href="<?= BASE_URL ?>customer/danh-muc.php">← Về danh mục</a>
             </div>
         <?php else: ?>
             <h1 class="tt-title">Thanh toán</h1>
-            <p class="tt-demo">Bản demo giao diện: chưa xử lý thanh toán thật.</p>
 
             <form method="post" class="tt-grid">
                 <?= csrfField() ?>
@@ -137,30 +169,38 @@ include("../layout/header.php");
                     <section class="tt-box">
                         <h2>Thông tin nhận hàng</h2>
                         <label for="ten">Họ tên người nhận</label>
-                        <input type="text" id="ten" name="ten" value="<?= e($_POST['ten'] ?? $kh['HoTen']) ?>" required>
+                        <input type="text" id="ten" name="ten" value="<?= e($cu['ten'] ?? $kh['HoTen']) ?>" required>
                         <label for="sdt">Số điện thoại</label>
-                        <input type="text" id="sdt" name="sdt" value="<?= e($_POST['sdt'] ?? $kh['SoDienThoai']) ?>" required>
+                        <input type="text" id="sdt" name="sdt" value="<?= e($cu['sdt'] ?? $kh['SoDienThoai']) ?>" required>
                         <label for="dia_chi">Địa chỉ giao hàng</label>
-                        <input type="text" id="dia_chi" name="dia_chi" value="<?= e($_POST['dia_chi'] ?? $kh['DiaChi']) ?>" required>
+                        <input type="text" id="dia_chi" name="dia_chi" value="<?= e($cu['dia_chi'] ?? $kh['DiaChi']) ?>" required>
+                    </section>
+
+                    <section class="tt-box">
+                        <h2>Ghi chú đơn hàng</h2>
+                        <label for="ghi_chu">Lời nhắn cho cửa hàng</label>
+                        <textarea id="ghi_chu" name="ghi_chu" rows="3" maxlength="<?= CtrlDatHang::GHI_CHU_TOI_DA ?>"
+                                  placeholder="Ví dụ: giao giờ hành chính, gọi trước khi giao, gói quà giúp mình..."><?= e($cu['ghi_chu'] ?? $ghiChuDon) ?></textarea>
+                        <div class="tt-dem"><span id="ghiChuDem">0</span>/<?= CtrlDatHang::GHI_CHU_TOI_DA ?> ký tự</div>
                     </section>
 
                     <section class="tt-box">
                         <h2>Phương thức thanh toán</h2>
 
                         <label class="tt-radio">
-                            <input type="radio" name="phuong_thuc" value="cod" checked>
+                            <input type="radio" name="phuong_thuc" value="cod"<?= $ptCu === 'khac' ? '' : ' checked' ?>>
                             <span>Thanh toán khi nhận hàng (COD)</span>
                         </label>
 
                         <label class="tt-radio">
-                            <input type="radio" name="phuong_thuc" value="khac">
+                            <input type="radio" name="phuong_thuc" value="khac"<?= $ptCu === 'khac' ? ' checked' : '' ?>>
                             <span>Phương thức thanh toán khác</span>
                         </label>
 
-                        <div class="tt-khac" id="ttKhac" hidden>
+                        <div class="tt-khac" id="ttKhac"<?= $ptCu === 'khac' ? '' : ' hidden' ?>>
                             <select name="pt_khac" aria-label="Phương thức khác">
                                 <option value="chuyen_khoan">Chuyển khoản ngân hàng</option>
-                                <option value="vi_dien_tu">Ví điện tử</option>
+                                <option value="vi_dien_tu"<?= ($cu['pt_khac'] ?? '') === 'vi_dien_tu' ? ' selected' : '' ?>>Ví điện tử</option>
                             </select>
                         </div>
                     </section>
@@ -183,9 +223,7 @@ include("../layout/header.php");
                         </div>
                     </div>
                     <?php endforeach; ?>
-                    <?php if ($ghiChuDon !== ''): ?>
-                        <p class="tt-note">Ghi chú: <?= e($ghiChuDon) ?></p>
-                    <?php endif; ?>
+                    <p class="tt-note" id="tomTatGhiChu"<?= ($cu['ghi_chu'] ?? $ghiChuDon) === '' ? ' hidden' : '' ?>>Ghi chú: <span id="tomTatGhiChuNoiDung"><?= e($cu['ghi_chu'] ?? $ghiChuDon) ?></span></p>
                     <div class="tt-total">
                         <span>Tổng thanh toán</span>
                         <b><?= dinhDangTien($tong) ?></b>
@@ -207,6 +245,19 @@ include("../layout/header.php");
                         document.querySelector('input[name="phuong_thuc"]:checked').value !== 'khac';
                 });
             });
+
+            // Ghi chú đơn hàng: đếm ký tự và hiện luôn trong phần tóm tắt đơn
+            (function () {
+                var o = document.getElementById('ghi_chu'), dem = document.getElementById('ghiChuDem'),
+                    tt = document.getElementById('tomTatGhiChu'), nd = document.getElementById('tomTatGhiChuNoiDung');
+                function capNhat() {
+                    dem.textContent = o.value.length;
+                    nd.textContent = o.value.trim();
+                    tt.hidden = o.value.trim() === '';
+                }
+                o.addEventListener('input', capNhat);
+                capNhat();
+            })();
             </script>
         <?php endif; ?>
     </main>

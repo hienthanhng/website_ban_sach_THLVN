@@ -14,6 +14,12 @@ $laKhach    = ($_SESSION['role'] ?? '') === ROLE_CUSTOMER;   // chỉ khách hà
 $cartCount  = array_sum((array) ($_SESSION['cart'] ?? []));
 $laAdmin = ($_SESSION['role'] ?? '') === ROLE_ADMIN;                   // đang là quản trị viên?
 $hienThongBao = !$daDangNhap || $laKhach;   // chỉ khách ghé thăm và khách hàng có chuông thông báo
+$soThongBaoChuaDoc = 0;
+if ($hienThongBao) {
+    require_once __DIR__ . "/../controllers/CtrlThongBao.php";
+    $ctrlThongBaoHeader = new CtrlThongBao($conn);
+    $soThongBaoChuaDoc = $ctrlThongBaoHeader->demChuaDoc($laKhach ? (int) $_SESSION['user_id'] : null);
+}
 $chuCai  = mb_strtoupper(mb_substr($tenUser, 0, 1, 'UTF-8'), 'UTF-8');  // chữ cái đầu của tên ("Đ")
 ?>
 <!DOCTYPE html>
@@ -27,6 +33,7 @@ $chuCai  = mb_strtoupper(mb_substr($tenUser, 0, 1, 'UTF-8'), 'UTF-8');  // chữ
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=Lora:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="<?= BASE_URL ?>assets/style.css">
   <link rel="stylesheet" href="<?= BASE_URL ?>css/breadcrumb.css">
+
 </head>
 <body>
 <header class="top">
@@ -72,6 +79,7 @@ endif;
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>
         </svg>
+        <?php if ($soThongBaoChuaDoc > 0): ?><span class="badge"><?= $soThongBaoChuaDoc > 99 ? '99+' : (int) $soThongBaoChuaDoc ?></span><?php endif; ?>
       </a>
       <?php endif; ?>
       <?php if ($laKhach): ?>
@@ -120,6 +128,7 @@ endif;
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>
         </svg>
+        <?php if ($soThongBaoChuaDoc > 0): ?><span class="badge"><?= $soThongBaoChuaDoc > 99 ? '99+' : (int) $soThongBaoChuaDoc ?></span><?php endif; ?>
       </a>
       <?php endif; ?>
       <div class="auth-btns">

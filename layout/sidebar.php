@@ -20,6 +20,9 @@ if ($role === ROLE_ADMIN) {
     $menu = [
         ['trangchu.php',         'Trang chủ'],
         ['customer/danh-muc.php', 'Danh mục'],
+        ['customer/thong-bao.php', 'Thông báo'],
+        ['customer/khuyen-mai.php','Khuyến mãi'],
+        ['customer/lien-he.php',  'Liên hệ'],
     ];
 }
 

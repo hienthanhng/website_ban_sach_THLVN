@@ -41,10 +41,10 @@
 .ct-qty input { width:64px; text-align:center; border:1px solid #cfe0f7; border-left:0; border-right:0; font:inherit; font-size:16px; font-weight:600; -moz-appearance:textfield; }
 .ct-qty input::-webkit-outer-spin-button, .ct-qty input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
 .ct-qty-btn { width:42px; height:42px; border:0; color:#fff; font-size:22px; font-weight:700; line-height:1; }
-.ct-qty-btn.minus { background:#d93025; border-radius:8px 0 0 8px; }
-.ct-qty-btn.minus:hover { background:#b3261e; }
-.ct-qty-btn.plus  { background:#2e9e4f; border-radius:0 8px 8px 0; }
-.ct-qty-btn.plus:hover  { background:#247d3d; }
+/* .ct-qty-btn.minus { background:#6b7280; border-radius:8px 0 0 8px; } */
+/* .ct-qty-btn.minus:hover { background:#4b5563; } */
+/* .ct-qty-btn.plus  { background:#6b7280; border-radius:0 8px 8px 0; } */
+/* .ct-qty-btn.plus:hover  { background:#4b5563; } */
 .ct-qty-btn[disabled] { background:#c9d3df; cursor:not-allowed; }
 .ct-qty input[disabled] { background:#f0f3f7; }
 .ct-actions { display:flex; gap:12px; flex-wrap:wrap; }
