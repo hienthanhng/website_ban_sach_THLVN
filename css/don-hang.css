@@ -1,1 +1,40 @@
-/* CSS riêng của trang don-hang */
+/* CSS riêng của trang đơn hàng khách hàng - customer/don-hang.php */
+.dh-rule-note {
+    padding: 12px 16px;
+    background: var(--white);
+    border: 1px solid #cfe0f7;
+    border-left: 4px solid var(--blue-600);
+    border-radius: 10px;
+    font-size: 13.5px;
+    color: var(--text-2);
+}
+.dh-rule-note strong {
+    color: var(--blue-900);
+}
+.dh-items-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    background: #fbfdff;
+    border: 1px solid #e2ecf8;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.dh-items-table th,
+.dh-items-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #e8f0fa;
+    text-align: left;
+}
+.dh-items-table th {
+    background: #eef5ff;
+    color: var(--blue-900);
+    font-size: 12.5px;
+}
+.dh-items-table td.r,
+.dh-items-table th.r {
+    text-align: right;
+}
+.dh-items-table tr:last-child td {
+    border-bottom: 0;
+}

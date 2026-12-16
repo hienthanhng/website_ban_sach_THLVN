@@ -420,9 +420,9 @@ class CtrlThongBao
                 $this->conn->rollback();
                 return [false, 'Không tìm thấy đơn hàng của bạn.'];
             }
-            if ($don['TrangThai'] !== 'dang giao') {
+            if (!in_array($don['TrangThai'], ['dang giao', 'hoan thanh'], true)) {
                 $this->conn->rollback();
-                return [false, 'Chỉ đơn hàng đang giao mới có thể gửi yêu cầu đổi/trả.'];
+                return [false, 'Chỉ đơn hàng đang giao hoặc đã nhận hàng mới có thể gửi yêu cầu đổi/trả.'];
             }
 
             $stDT = $this->conn->prepare(

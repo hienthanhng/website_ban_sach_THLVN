@@ -233,4 +233,66 @@ class CtrlDatHang
             return false;
         }
     }
+
+    /** Khách hàng hủy đơn hàng: KHÔNG được hủy khi đơn đã chuyển sang 'dang giao', 'hoan thanh', hoặc 'da huy'.
+     *  Chỉ cho hủy khi 'cho xac nhan' hoặc 'da xac nhan' (chưa bàn giao vận chuyển / chưa trừ tồn kho). */
+    public function huyDon(int $maKhachHang, int $maDonHang, string $lyDo = ''): array
+    {
+        if ($maKhachHang <= 0 || $maDonHang <= 0) {
+            return [false, 'Thông tin đơn hàng không hợp lệ.'];
+        }
+        $lyDo = $this->chuanHoaGhiChu($lyDo);
+        if (mb_strlen($lyDo) > 300) {
+            return [false, 'Lý do hủy tối đa 300 ký tự.'];
+        }
+
+        try {
+            $this->conn->begin_transaction();
+
+            $st = $this->conn->prepare(
+                "SELECT TrangThai, GhiChu FROM DonHang WHERE MaDonHang = ? AND MaKhachHang = ? FOR UPDATE"
+            );
+            $st->bind_param("ii", $maDonHang, $maKhachHang);
+            $st->execute();
+            $don = $st->get_result()->fetch_assoc();
+            $st->close();
+
+            if (!$don) {
+                $this->conn->rollback();
+                return [false, 'Không tìm thấy đơn hàng của bạn.'];
+            }
+            if ($don['TrangThai'] === 'dang giao') {
+                $this->conn->rollback();
+                return [false, 'Không thể hủy đơn hàng vì đơn đã được chuyển sang trạng thái Đang giao. Sau khi nhận hàng, bạn có thể gửi yêu cầu trả hàng kèm lý do.'];
+            }
+            if ($don['TrangThai'] === 'hoan thanh') {
+                $this->conn->rollback();
+                return [false, 'Đơn hàng đã giao thành công, không thể hủy. Bạn có thể gửi yêu cầu đổi/trả hàng kèm lý do.'];
+            }
+            if ($don['TrangThai'] === 'da huy') {
+                $this->conn->rollback();
+                return [false, 'Đơn hàng này đã bị hủy trước đó.'];
+            }
+
+            $ghiChuMoi = trim((string)($don['GhiChu'] ?? ''));
+            if ($lyDo !== '') {
+                $dongHuy = '[Khách hủy đơn]: ' . $lyDo;
+                $ghiChuMoi = $ghiChuMoi !== '' ? ($ghiChuMoi . "\n" . $dongHuy) : $dongHuy;
+            }
+            $ghiChuDb = $ghiChuMoi === '' ? null : $ghiChuMoi;
+
+            $stUp = $this->conn->prepare(
+                "UPDATE DonHang SET TrangThai = 'da huy', GhiChu = ? WHERE MaDonHang = ? AND MaKhachHang = ?"
+            );
+            $stUp->bind_param("sii", $ghiChuDb, $maDonHang, $maKhachHang);
+            $stUp->execute();
+            $stUp->close();
+
+            $this->conn->commit();
+            return [true, "Đã hủy đơn hàng #$maDonHang thành công."];
+        } catch (Throwable $ex) {
+            $this->conn->rollback();
+            return [false, 'Không thể hủy đơn hàng lúc này, vui lòng thử lại.'];
+        }
+    }
 }

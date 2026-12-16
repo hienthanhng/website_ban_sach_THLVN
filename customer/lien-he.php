@@ -70,18 +70,65 @@ include("../layout/header.php");
                 </section>
 
                 <section class="lh-box">
-                    <h2>Gửi yêu cầu hỗ trợ</h2>
+                    <h2>Tư vấn &amp; Hỗ trợ trực tuyến</h2>
                     <?php if ($laKhachHang): ?>
-                        <form method="post" class="lh-form">
-                            <?= csrfField() ?>
-                            <label for="tieu_de">Tiêu đề</label>
-                            <input type="text" id="tieu_de" name="tieu_de" maxlength="200" required>
-                            <label for="noi_dung">Nội dung cần hỗ trợ</label>
-                            <textarea id="noi_dung" name="noi_dung" rows="5" required></textarea>
-                            <button type="submit">Gửi yêu cầu</button>
-                        </form>
+                        <p class="lh-note" style="margin-bottom:12px">
+                            Bạn có thể trò chuyện trực tiếp qua <strong>khung chat nhỏ</strong> ở góc phải để nhận phản hồi nhanh từ nhân viên.
+                        </p>
+                        <button type="button" class="lh-chat-open"
+                                style="padding:10px 18px;border:0;border-radius:8px;background:#1e6fd9;color:#fff;font-weight:700;margin-bottom:14px"
+                                onclick="if(window.moChatHoTro) window.moChatHoTro();">
+                            💬 Mở khung chat
+                        </button>
+
+                        <?php
+                        $stLS = $conn->prepare(
+                            "SELECT y.TieuDe, y.NoiDung, y.NgayTao, y.TrangThai, y.PhanHoi, y.NgayPhanHoi, n.HoTen AS TenNV
+                               FROM YeuCauHoTro y
+                               LEFT JOIN NhanVien n ON n.MaNhanVien = y.MaNhanVien
+                              WHERE y.MaKhachHang = ?
+                              ORDER BY y.NgayTao DESC, y.MaYeuCauHoTro DESC
+                              LIMIT 5"
+                        );
+                        $maKHLH = (int)$_SESSION['user_id'];
+                        $stLS->bind_param("i", $maKHLH);
+                        $stLS->execute();
+                        $lsHoTro = $stLS->get_result()->fetch_all(MYSQLI_ASSOC);
+                        $stLS->close();
+                        ?>
+                        <?php if ($lsHoTro): ?>
+                            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+                                <strong style="font-size:14px;color:#174f91">Tin nhắn gần đây</strong>
+                                <?php foreach ($lsHoTro as $ht): ?>
+                                    <div style="padding:10px 12px;border-radius:10px;background:#f7faff;border:1px solid #dce8f8;font-size:13px">
+                                        <?php if (trim((string)$ht['NoiDung']) !== ''): ?>
+                                            <div><strong>Bạn:</strong> <?= e($ht['NoiDung']) ?></div>
+                                        <?php endif; ?>
+                                        <?php if (!empty($ht['PhanHoi'])): ?>
+                                            <div style="<?= trim((string)$ht['NoiDung']) !== '' ? 'margin-top:6px;padding-top:6px;border-top:1px dashed #cfe0f7;' : '' ?>color:#0e6b5a">
+                                                <strong><?= e($ht['TenNV'] ?: 'Nhân viên') ?>:</strong> <?= nl2br(e($ht['PhanHoi'])) ?>
+                                            </div>
+                                        <?php else: ?>
+                                            <div style="margin-top:4px;color:#3b5578;font-size:12px">⏳ <?= $ht['TrangThai'] === 'dang xu ly' ? 'Đang xử lý...' : 'Đã nhận' ?></div>
+                                        <?php endif; ?>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+
+                        <details>
+                            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:#1764b5">Hoặc gửi yêu cầu qua biểu mẫu</summary>
+                            <form method="post" class="lh-form" style="margin-top:10px">
+                                <?= csrfField() ?>
+                                <label for="tieu_de">Tiêu đề</label>
+                                <input type="text" id="tieu_de" name="tieu_de" maxlength="200" required>
+                                <label for="noi_dung">Nội dung cần hỗ trợ</label>
+                                <textarea id="noi_dung" name="noi_dung" rows="4" required></textarea>
+                                <button type="submit">Gửi yêu cầu</button>
+                            </form>
+                        </details>
                     <?php else: ?>
-                        <p class="lh-note">Bạn cần <a href="<?= BASE_URL ?>both/login.php">đăng nhập</a> bằng tài khoản khách hàng để gửi yêu cầu hỗ trợ.
+                        <p class="lh-note">Bạn cần <a href="<?= BASE_URL ?>both/login.php">đăng nhập</a> bằng tài khoản khách hàng để trò chuyện tư vấn và gửi yêu cầu hỗ trợ.
                         Chưa có tài khoản? <a href="<?= BASE_URL ?>both/signup.php">Đăng ký</a>.</p>
                     <?php endif; ?>
                 </section>

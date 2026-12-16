@@ -5,12 +5,12 @@ include("../layout/header.php");
 $tuKhoa = trim($_GET['q'] ?? '');
 $maDanhMuc = (int)($_GET['the_loai'] ?? 0);
 
-// Truy vấn sách đang bán và đã được duyệt
+// Truy vấn sách đang bán và đã được duyệt (hỗ trợ tìm theo tên, tác giả, ISBN)
 $sql = "SELECT MaSach, TenSach, TacGia, GiaBan, AnhBia, SoLuongTon
         FROM Sach
         WHERE TrangThai = 'dang ban'
         AND TrangThaiDuyet = 'da duyet'
-        AND (? = '' OR TenSach LIKE ? OR TacGia LIKE ?)
+        AND (? = '' OR TenSach LIKE ? OR TacGia LIKE ? OR ISBN LIKE ?)
         AND (? = 0 OR MaDanhMuc = ?)
         ORDER BY TenSach ASC";
 
@@ -19,8 +19,9 @@ $stmt = $conn->prepare($sql);
 $tuKhoaLike = "%" . $tuKhoa . "%";
 
 $stmt->bind_param(
-    "sssii",
+    "ssssii",
     $tuKhoa,
+    $tuKhoaLike,
     $tuKhoaLike,
     $tuKhoaLike,
     $maDanhMuc,

@@ -37,6 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             datThongBao('loi', 'Sách này không có trong giỏ hàng.');
         } elseif ($hanhDong === 'xoa') {
             unset($_SESSION['cart'][$ma]);
+            luuGioHangVaoCSDL($conn, (int)$_SESSION['user_id']);
             datThongBao('ok', 'Đã xóa sách khỏi giỏ hàng.');
         } else {
             // Tồn kho hiện tại của sách
@@ -54,12 +55,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     datThongBao('loi', 'Không thể tăng thêm: đã đạt số lượng tối đa còn trong kho.');
                 } else {
                     $_SESSION['cart'][$ma] = $hienTai + 1;
+                    luuGioHangVaoCSDL($conn, (int)$_SESSION['user_id']);
                 }
             } elseif ($hanhDong === 'giam') {
                 if ($hienTai <= 1) {
                     datThongBao('loi', 'Số lượng tối thiểu là 1. Bấm "Xóa" nếu không muốn mua nữa.');
                 } else {
                     $_SESSION['cart'][$ma] = $hienTai - 1;
+                    luuGioHangVaoCSDL($conn, (int)$_SESSION['user_id']);
                 }
             }
         }
@@ -92,6 +95,9 @@ if ($_SESSION['cart']) {
         $_SESSION['cart'][$ma] = $sl;
         $sachMap[$ma]['SL'] = $sl;
         $items[] = $sachMap[$ma];
+    }
+    if ($daLoaiBo) {
+        luuGioHangVaoCSDL($conn, (int)$_SESSION['user_id']);
     }
 }
 

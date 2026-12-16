@@ -113,6 +113,7 @@ if ($items && $_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['xac_nhan']
         if ($tuGio) {   // đã đặt xong thì bỏ các sách này khỏi giỏ và quên ghi chú nháp
             foreach ($items as $it) { unset($_SESSION['cart'][(int)$it['MaSach']]); }
             unset($_SESSION['ghi_chu_don']);
+            luuGioHangVaoCSDL($conn, $maKH);
         }
         unset($_SESSION['ma_giam_gia_checkout']);
         header("Location: " . BASE_URL . "customer/thanhtoan.php?da_dat=" . $ctrlDatHang->maDonHang);
@@ -320,7 +321,7 @@ include("../layout/header.php");
                     <?php if ($tuGio): ?>
                         <a class="tt-back" href="<?= BASE_URL ?>customer/gio-hang.php">← Quay lại giỏ hàng</a>
                     <?php else: ?>
-                        <a class="tt-back" href="<?= BASE_URL ?>customer/chi-tiet-sach.php?id=<?= $maSach ?>">← Quay lại sách</a>
+                        <a class="tt-back" href="<?= BASE_URL ?>customer/chi-tiet-sach.php?id=<?= $maSach ?>">← Quay lại</a>
                     <?php endif; ?>
                 </aside>
             </form>

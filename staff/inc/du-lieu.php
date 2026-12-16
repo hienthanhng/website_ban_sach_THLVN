@@ -83,11 +83,14 @@ function layNhanVien($conn)
 function layDanhsachSach($conn)
 {
     $out = [];
-    $rows = truyVan($conn, "SELECT MaSach, TenSach, TacGia, GiaBan, SoLuongTon, MoTa, TrangThai, TrangThaiDuyet
+    $rows = truyVan($conn, "SELECT MaSach, TenSach, TacGia, NhaXuatBan, NamXuatBan, ISBN, GiaBan, SoLuongTon, MoTa, AnhBia, TrangThai, TrangThaiDuyet, MaDanhMuc
                               FROM Sach ORDER BY MaSach");
     foreach ($rows as $r) {
         $out[] = [
             'ma' => (string)$r['MaSach'], 'ten' => $r['TenSach'], 'tacGia' => (string)$r['TacGia'],
+            'nxb' => (string)$r['NhaXuatBan'], 'namXB' => $r['NamXuatBan'] !== null ? (string)$r['NamXuatBan'] : '',
+            'isbn' => (string)$r['ISBN'], 'anhBia' => (string)$r['AnhBia'],
+            'maDanhMuc' => (string)$r['MaDanhMuc'],
             'gia' => (int)$r['GiaBan'], 'ton' => (int)$r['SoLuongTon'], 'moTa' => (string)$r['MoTa'],
             'trangThai' => $r['TrangThai'], 'duyet' => $r['TrangThaiDuyet'],
         ];
@@ -125,13 +128,14 @@ function layDonHangs($conn)
 function layKhachHangs($conn)
 {
     $out = [];
-    $rows = truyVan($conn, "SELECT k.MaKhachHang, k.HoTen, k.SoDienThoai, t.Email, t.TrangThai, t.LyDoKhoa
+    $rows = truyVan($conn, "SELECT k.MaKhachHang, k.HoTen, k.SoDienThoai, t.TenDangNhap, t.Email, t.TrangThai, t.LyDoKhoa
                               FROM KhachHang k JOIN TaiKhoan t ON t.MaTaiKhoan = k.MaKhachHang
                              ORDER BY k.MaKhachHang");
     foreach ($rows as $r) {
         $out[] = [
-            'ma' => (string)$r['MaKhachHang'], 'ten' => $r['HoTen'], 'sdt' => (string)$r['SoDienThoai'],
-            'email' => $r['Email'], 'khoa' => ($r['TrangThai'] === 'bi khoa'), 'lyDoKhoa' => (string)$r['LyDoKhoa'],
+            'ma' => (string)$r['MaKhachHang'], 'ten' => $r['HoTen'], 'tenDangNhap' => $r['TenDangNhap'],
+            'sdt' => (string)$r['SoDienThoai'], 'email' => $r['Email'],
+            'khoa' => ($r['TrangThai'] === 'bi khoa'), 'lyDoKhoa' => (string)$r['LyDoKhoa'],
         ];
     }
     return $out;
@@ -169,12 +173,12 @@ function layDoiTras($conn)
 function layHoTros($conn)
 {
     $out = [];
-    $rows = truyVan($conn, "SELECT y.MaYeuCauHoTro, y.TieuDe, y.NoiDung, y.NgayTao, k.HoTen
+    $rows = truyVan($conn, "SELECT y.MaYeuCauHoTro, y.MaKhachHang, y.TieuDe, y.NoiDung, y.NgayTao, k.HoTen
                               FROM YeuCauHoTro y JOIN KhachHang k ON k.MaKhachHang = y.MaKhachHang
                              WHERE y.TrangThai IN ('moi', 'dang xu ly') ORDER BY y.NgayTao DESC");
     foreach ($rows as $r) {
-        $out[] = ['ma' => (string)$r['MaYeuCauHoTro'], 'khach' => $r['HoTen'], 'tieuDe' => $r['TieuDe'],
-                  'ngay' => dinhDangNgay($r['NgayTao']), 'noiDung' => $r['NoiDung']];
+        $out[] = ['ma' => (string)$r['MaYeuCauHoTro'], 'maKhach' => (string)$r['MaKhachHang'], 'khach' => $r['HoTen'],
+                  'tieuDe' => $r['TieuDe'], 'ngay' => dinhDangNgay($r['NgayTao']), 'noiDung' => $r['NoiDung']];
     }
     return $out;
 }
@@ -316,9 +320,29 @@ function guiThongTinSach($conn, $v, $maDanhMuc, $anhBia)
 
 function capNhatSach($conn, $maSach, $v)
 {
-    thucThi($conn, "UPDATE Sach SET TenSach = ?, TacGia = ?, GiaBan = ?, MoTa = ? WHERE MaSach = ?",
-            'ssisi', [$v['ten'], $v['tacGia'], (int)$v['gia'], $v['moTa'], (int)$maSach]);
-    return null;
+    $nxb    = ($v['nxb'] ?? '') !== '' ? $v['nxb'] : null;
+    $namXB  = ($v['namXB'] ?? '') !== '' ? (int)$v['namXB'] : null;
+    $isbn   = ($v['isbn'] ?? '') !== '' ? $v['isbn'] : null;
+    $maDM   = !empty($v['danhMuc']) ? (int)$v['danhMuc'] : null;
+    $anhBia = $v['anhBia'] ?? null;
+
+    try {
+        if ($anhBia !== null && $maDM !== null) {
+            thucThi($conn, "UPDATE Sach SET TenSach = ?, TacGia = ?, GiaBan = ?, MoTa = ?, NhaXuatBan = ?, NamXuatBan = ?, ISBN = ?, MaDanhMuc = ?, AnhBia = ? WHERE MaSach = ?",
+                    'ssissisisi', [$v['ten'], $v['tacGia'], (int)$v['gia'], $v['moTa'], $nxb, $namXB, $isbn, $maDM, $anhBia, (int)$maSach]);
+        } elseif ($maDM !== null) {
+            thucThi($conn, "UPDATE Sach SET TenSach = ?, TacGia = ?, GiaBan = ?, MoTa = ?, NhaXuatBan = ?, NamXuatBan = ?, ISBN = ?, MaDanhMuc = ? WHERE MaSach = ?",
+                    'ssissisii', [$v['ten'], $v['tacGia'], (int)$v['gia'], $v['moTa'], $nxb, $namXB, $isbn, $maDM, (int)$maSach]);
+        } else {
+            thucThi($conn, "UPDATE Sach SET TenSach = ?, TacGia = ?, GiaBan = ?, MoTa = ? WHERE MaSach = ?",
+                    'ssisi', [$v['ten'], $v['tacGia'], (int)$v['gia'], $v['moTa'], (int)$maSach]);
+        }
+        return null;
+    } catch (Throwable $ex) {
+        return ($conn->errno === 1062 || $ex->getCode() === 1062)
+            ? 'Mã ISBN này đã thuộc về một cuốn sách khác.'
+            : 'Không cập nhật được thông tin sách, vui lòng thử lại.';
+    }
 }
 
 function anSach($conn, $maSach)
@@ -327,29 +351,58 @@ function anSach($conn, $maSach)
     return null;
 }
 
-// --- Kho (bảng PhieuKho + ChiTietPhieuKho; trigger trong CSDL tự cập nhật Sach.SoLuongTon) ---
-function guiPhieuNhap($conn, $maNV, $nhaCungCap, $dong)
+function hienSach($conn, $maSach)
 {
-    return trongGiaoDich($conn, function () use ($conn, $maNV, $nhaCungCap, $dong) {
-        thucThi($conn, "INSERT INTO PhieuKho (LoaiPhieu, NhaCungCap, MaNhanVien) VALUES ('nhap kho', ?, ?)", 'si', [$nhaCungCap, $maNV]);
+    thucThi($conn, "UPDATE Sach SET TrangThai = 'dang ban' WHERE MaSach = ?", 'i', [(int)$maSach]);
+    return null;
+}
+
+// --- Kho (bảng PhieuKho + ChiTietPhieuKho; trigger trong CSDL tự cập nhật Sach.SoLuongTon) ---
+function guiPhieuNhap($conn, $maNV, $nhaCungCap, $dong, $ngay = null)
+{
+    return trongGiaoDich($conn, function () use ($conn, $maNV, $nhaCungCap, $dong, $ngay) {
+        $gop = [];
+        $tongTien = 0.0;
+        $coDonGia = false;
+        foreach ($dong as $d) {
+            $m = (int)$d['ma'];
+            $sl = (int)$d['sl'];
+            $dg = isset($d['donGia']) && $d['donGia'] !== null ? (float)$d['donGia'] : null;
+            if (!isset($gop[$m])) {
+                $gop[$m] = ['sl' => 0, 'donGia' => $dg];
+            }
+            $gop[$m]['sl'] += $sl;
+            if ($dg !== null) {
+                $coDonGia = true;
+                $gop[$m]['donGia'] = $dg;
+                $tongTien += $sl * $dg;
+            }
+        }
+        $ngayLap = ($ngay && preg_match('/^\d{4}-\d{2}-\d{2}$/', $ngay)) ? ($ngay . ' ' . date('H:i:s')) : date('Y-m-d H:i:s');
+        $tongDb  = $coDonGia ? $tongTien : null;
+
+        thucThi($conn, "INSERT INTO PhieuKho (LoaiPhieu, NgayLap, NhaCungCap, TongTien, MaNhanVien) VALUES ('nhap kho', ?, ?, ?, ?)",
+                'ssdi', [$ngayLap, $nhaCungCap, $tongDb, $maNV]);
         $maPhieu = $conn->insert_id;
-        foreach (gopDong($dong) as $maSach => $sl) {
-            thucThi($conn, "INSERT INTO ChiTietPhieuKho (MaPhieu, MaSach, SoLuong) VALUES (?, ?, ?)", 'iii', [$maPhieu, $maSach, $sl]);
+        foreach ($gop as $maSach => $ct) {
+            thucThi($conn, "INSERT INTO ChiTietPhieuKho (MaPhieu, MaSach, SoLuong, DonGia) VALUES (?, ?, ?, ?)",
+                    'iiid', [$maPhieu, $maSach, $ct['sl'], $ct['donGia']]);
         }
         return null;
     });
 }
 
-function guiPhieuXuat($conn, $maNV, $lyDo, $dong)
+function guiPhieuXuat($conn, $maNV, $lyDo, $dong, $ngay = null)
 {
-    return trongGiaoDich($conn, function () use ($conn, $maNV, $lyDo, $dong) {
+    return trongGiaoDich($conn, function () use ($conn, $maNV, $lyDo, $dong, $ngay) {
         $gop = gopDong($dong);
         foreach ($gop as $maSach => $sl) {   // khóa dòng + kiểm tra lại tồn kho
             $s = truyVan($conn, "SELECT TenSach, SoLuongTon FROM Sach WHERE MaSach = ? FOR UPDATE", 'i', [$maSach]);
             if (!$s) { return 'Không tìm thấy sách đã chọn.'; }
             if ($sl > (int)$s[0]['SoLuongTon']) { return 'Không đủ số lượng tồn kho: "' . $s[0]['TenSach'] . '" chỉ còn ' . $s[0]['SoLuongTon'] . ' cuốn.'; }
         }
-        thucThi($conn, "INSERT INTO PhieuKho (LoaiPhieu, LyDo, MaNhanVien) VALUES ('xuat kho', ?, ?)", 'si', [$lyDo, $maNV]);
+        $ngayLap = ($ngay && preg_match('/^\d{4}-\d{2}-\d{2}$/', $ngay)) ? ($ngay . ' ' . date('H:i:s')) : date('Y-m-d H:i:s');
+        thucThi($conn, "INSERT INTO PhieuKho (LoaiPhieu, NgayLap, LyDo, MaNhanVien) VALUES ('xuat kho', ?, ?, ?)", 'ssi', [$ngayLap, $lyDo, $maNV]);
         $maPhieu = $conn->insert_id;
         foreach ($gop as $maSach => $sl) {
             thucThi($conn, "INSERT INTO ChiTietPhieuKho (MaPhieu, MaSach, SoLuong) VALUES (?, ?, ?)", 'iii', [$maPhieu, $maSach, $sl]);
@@ -383,11 +436,18 @@ function khoaTaiKhoan($conn, $maKhach, $lyDo)
     return $n === 1 ? null : 'Không khóa được tài khoản (đã bị khóa hoặc không tồn tại).';
 }
 
+function moKhoaTaiKhoan($conn, $maKhach)
+{
+    $n = thucThi($conn, "UPDATE TaiKhoan SET TrangThai = 'hoat dong', LyDoKhoa = NULL
+                          WHERE MaTaiKhoan = ? AND VaiTro = 'khach hang' AND TrangThai = 'bi khoa'", 'i', [(int)$maKhach]);
+    return $n === 1 ? null : 'Không mở khóa được tài khoản (đang hoạt động hoặc không tồn tại).';
+}
+
 // Xử lý chung cho dongYDoiTra / tuChoiDoiTra
 function xuLyYeuCauDoiTra($conn, $maYC, $maNV, $dongY, $nhanHang, $lyDoTuChoi)
 {
     return trongGiaoDich($conn, function () use ($conn, $maYC, $maNV, $dongY, $nhanHang, $lyDoTuChoi) {
-        $y = truyVan($conn, "SELECT TrangThai FROM YeuCauDoiTra WHERE MaYeuCauDoiTra = ? FOR UPDATE", 'i', [(int)$maYC]);
+        $y = truyVan($conn, "SELECT TrangThai, LoaiYeuCau, MaDonHang FROM YeuCauDoiTra WHERE MaYeuCauDoiTra = ? FOR UPDATE", 'i', [(int)$maYC]);
         if (!$y || $y[0]['TrangThai'] !== 'cho duyet') { return 'Yêu cầu này đã được xử lý.'; }
         if ($dongY) {
             thucThi($conn, "UPDATE YeuCauDoiTra SET TrangThai = 'chap nhan', NgayXuLy = NOW(), MaNhanVien = ?, CongLaiKho = ?
@@ -396,6 +456,10 @@ function xuLyYeuCauDoiTra($conn, $maYC, $maNV, $dongY, $nhanHang, $lyDoTuChoi)
                 thucThi($conn, "UPDATE Sach s JOIN ChiTietYeuCauDoiTra c ON c.MaSach = s.MaSach
                                    SET s.SoLuongTon = s.SoLuongTon + c.SoLuong
                                  WHERE c.MaYeuCauDoiTra = ?", 'i', [(int)$maYC]);
+            }
+            if ($y[0]['LoaiYeuCau'] === 'tra hang') {
+                thucThi($conn, "UPDATE DonHang SET TrangThaiThanhToan = 'da hoan tien'
+                                 WHERE MaDonHang = ? AND TrangThaiThanhToan = 'da thanh toan'", 'i', [(int)$y[0]['MaDonHang']]);
             }
         } else {
             thucThi($conn, "UPDATE YeuCauDoiTra SET TrangThai = 'tu choi', NgayXuLy = NOW(), MaNhanVien = ?, GhiChuXuLy = ?

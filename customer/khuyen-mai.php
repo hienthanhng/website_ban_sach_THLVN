@@ -26,7 +26,7 @@ function kmVeThe(array $k, bool $sapDienRa = false): void
                 <?php if ($sapDienRa): ?>
                     <li>Bắt đầu: <?= e(date('d/m/Y', strtotime($k['NgayBatDau']))) ?></li>
                 <?php else: ?>
-                    <li>Còn lại: <?= (int)$k['SoLuong'] ?> lượt</li>
+                    <li>Còn lại: <?= (int)($k['ConLai'] ?? $k['SoLuong']) ?> lượt</li>
                 <?php endif; ?>
                 <li>Hết hạn: <?= e(date('d/m/Y', strtotime($k['NgayKetThuc']))) ?></li>
             </ul>
@@ -40,15 +40,16 @@ function kmVeThe(array $k, bool $sapDienRa = false): void
     <?php
 }
 
-$cot = "k.MaCode, k.LoaiGiam, k.GiaTriGiam, k.DonToiThieu, k.SoLuong, k.NgayBatDau, k.NgayKetThuc, d.TenDanhMuc";
+$cot = "k.MaCode, k.LoaiGiam, k.GiaTriGiam, k.DonToiThieu, k.SoLuong, k.NgayBatDau, k.NgayKetThuc, d.TenDanhMuc,
+        (k.SoLuong - (SELECT COUNT(*) FROM DonHang h WHERE h.MaKhuyenMai = k.MaKhuyenMai AND h.TrangThai <> 'da huy')) AS ConLai";
 
-// 1. Mã đang diễn ra: còn hiệu lực, còn lượt, trong thời hạn
+// 1. Mã đang diễn ra: còn hiệu lực, còn lượt thực tế, trong thời hạn
 $dangDienRa = $conn->query(
     "SELECT $cot
      FROM KhuyenMai k
      LEFT JOIN DanhMuc d ON d.MaDanhMuc = k.MaDanhMuc
      WHERE k.TrangThai = 'con hieu luc'
-       AND k.SoLuong > 0
+       AND k.SoLuong > (SELECT COUNT(*) FROM DonHang h2 WHERE h2.MaKhuyenMai = k.MaKhuyenMai AND h2.TrangThai <> 'da huy')
        AND NOW() BETWEEN k.NgayBatDau AND k.NgayKetThuc
      ORDER BY k.NgayKetThuc ASC"
 );
@@ -59,7 +60,7 @@ $sapDienRa = $conn->query(
      FROM KhuyenMai k
      LEFT JOIN DanhMuc d ON d.MaDanhMuc = k.MaDanhMuc
      WHERE k.TrangThai = 'con hieu luc'
-       AND k.SoLuong > 0
+       AND k.SoLuong > (SELECT COUNT(*) FROM DonHang h2 WHERE h2.MaKhuyenMai = k.MaKhuyenMai AND h2.TrangThai <> 'da huy')
        AND k.NgayBatDau > NOW()
      ORDER BY k.NgayBatDau ASC"
 );

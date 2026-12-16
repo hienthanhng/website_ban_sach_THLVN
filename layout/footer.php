@@ -33,5 +33,11 @@ if ($hienLienHe) {
     &copy; Nhà sách trực tuyến - Nhóm 4
 </footer>
 <?php endif; ?>
+<?php
+$vaiTroChat = $_SESSION['role'] ?? '';
+if ($vaiTroChat !== ROLE_ADMIN && $vaiTroChat !== ROLE_STAFF) {
+    include __DIR__ . "/chat-ho-tro.php";
+}
+?>
 </body>
 </html>

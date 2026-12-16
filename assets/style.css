@@ -39,7 +39,7 @@ button { font-family: inherit; cursor: pointer; }
 .top {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 50;
   min-height: var(--header-h);
   display: flex;
   align-items: center;
@@ -199,6 +199,7 @@ button { font-family: inherit; cursor: pointer; }
   justify-content: center;
   width: 44px;
   height: 44px;
+  padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -281,10 +282,168 @@ button { font-family: inherit; cursor: pointer; }
   .auth-btns { margin-left: auto; }
 }
 
-/* ===== 5. FOOTER ===== */
+/* ===== 5. FOOTER & UNIFIED ACCOUNT / SIDEBAR GROUPS ===== */
 .custom-footer {
   padding: 16px;
   text-align: center;
   font-size: 13px;
   color: var(--text-2);
 }
+
+/* Nút tài khoản chung cho cả 3 vai trò (Khách hàng, Nhân viên, Admin) */
+.account-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid #d6e6fb;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--text);
+  text-align: left;
+  transition: background .15s, border-color .15s;
+}
+.account-trigger:hover {
+  background: var(--blue-50);
+  border-color: var(--blue-600);
+}
+.user-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--blue-600);
+  color: var(--white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.user-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.user-text strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue-900);
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.user-text small {
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+/* Nhóm menu xổ xuống trong sidebar (dùng cho Nhân viên) */
+.side-group {
+  margin-top: 2px;
+}
+.side-group summary {
+  list-style: none;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--blue-900);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.side-group summary::-webkit-details-marker { display: none; }
+.side-group summary::after {
+  content: "▾";
+  font-size: 12px;
+  color: var(--text-2);
+  transition: transform .15s;
+}
+.side-group[open] summary::after { transform: rotate(180deg); }
+.side-group summary:hover { background: var(--blue-50); }
+.side-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 6px 10px;
+  padding-left: 8px;
+  border-left: 2px solid #d6e6fb;
+}
+.side-sub .nav-item {
+  padding: 8px 10px;
+  font-size: 13.5px;
+}
+
+@media (max-width: 800px) {
+  .user-text { display: none; }
+  .account-trigger { padding: 3px; }
+  .side-group { flex-shrink: 0; }
+  .side-sub { flex-direction: row; border-left: 0; margin: 0; padding: 0; }
+}
+
+/* Popover thông báo cho Nhân viên trên header */
+.notif-wrap { position: relative; }
+.notif-menu[hidden] { display: none; }
+.notif-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  background: var(--white);
+  border: 1px solid #d6e6fb;
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(15, 47, 92, .16);
+  z-index: 60;
+  overflow: hidden;
+}
+.notif-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-bottom: 1px solid #e6effb;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--blue-900);
+}
+.notif-menu-head small { font-weight: 600; color: var(--text-2); }
+.notif-menu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 310px;
+  overflow-y: auto;
+}
+.notif-menu-list li a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #eef4fc;
+  font-size: 13px;
+}
+.notif-menu-list li a:hover { background: var(--blue-50); }
+.notif-menu-list li strong { color: var(--blue-900); font-size: 13px; }
+.notif-menu-list li small { color: var(--text-2); font-size: 12px; }
+.notif-menu-empty {
+  padding: 18px 14px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.notif-menu-foot {
+  display: block;
+  padding: 10px 14px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue-600);
+  background: #f7faff;
+  border-top: 1px solid #e6effb;
+}
+.notif-menu-foot:hover { background: var(--blue-50); }

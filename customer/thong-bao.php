@@ -4,6 +4,7 @@
 require_once __DIR__ . "/../db.php";
 require_once __DIR__ . "/../functions.php";
 require_once __DIR__ . "/../controllers/CtrlThongBao.php";
+require_once __DIR__ . "/../controllers/CtrlDatHang.php";
 
 $daDangNhap  = !empty($_SESSION['user_id']);
 $vaiTro      = $_SESSION['role'] ?? '';
@@ -46,6 +47,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 chuyenHuong(BASE_URL . 'customer/thong-bao.php?tab=thanh_cong&danh_gia_don=' . $maDonPost);
             }
             $queryThem = ($queryThem ? $queryThem . '&' : '') . 'don=' . $maDonPost;
+        }
+    } elseif ($hanhDong === 'huy_don') {
+        if (!$laKhachHang) {
+            datThongBao('loi', 'Bạn cần đăng nhập tài khoản khách hàng để hủy đơn.');
+        } else {
+            $lyDoHuy = is_string($_POST['ly_do_huy'] ?? null) ? $_POST['ly_do_huy'] : '';
+            $ctrlDH  = new CtrlDatHang($conn);
+            [$ok, $msg] = $ctrlDH->huyDon($maKhachHang, $maDonPost, $lyDoHuy);
+            datThongBao($ok ? 'ok' : 'loi', $msg);
         }
     } elseif ($hanhDong === 'gui_doi_tra') {
         if (!$laKhachHang) {
@@ -246,8 +256,10 @@ include __DIR__ . "/../layout/header.php";
                             $khoaNhanHang = $doiTra && in_array($doiTra['TrangThai'], ['cho duyet', 'chap nhan', 'hoan tat'], true);
                             $laDangGiao   = $don['TrangThai'] === 'dang giao';
                             $laHoanThanh  = $don['TrangThai'] === 'hoan thanh';
+                            $coTheHuy     = in_array($don['TrangThai'], ['cho xac nhan', 'da xac nhan'], true);
                             $coTheBamDon  = $laDangGiao && !$khoaNhanHang;
-                            $moPanelDon   = $laDangGiao && ($donMo === $maDH);
+                            $coTheDoiTraSauNhan = $laHoanThanh && !$khoaNhanHang;
+                            $moPanelDon   = ($laDangGiao || $laHoanThanh) && ($donMo === $maDH);
                             $moPanelDG    = $laHoanThanh && ($danhGiaDon === $maDH);
                         ?>
                             <article class="tb-card <?= $chuaDoc ? 'chua-doc' : 'da-doc' ?><?= $coTheBamDon ? ' clickable' : '' ?>"
@@ -307,6 +319,23 @@ include __DIR__ . "/../layout/header.php";
                                                 <p><strong>Phản hồi của nhân viên:</strong> <?= e($doiTra['GhiChuXuLy']) ?></p>
                                             <?php endif; ?>
                                         </div>
+                                    <?php endif; ?>
+
+                                    <?php if ($coTheHuy): ?>
+                                        <details class="tb-action-box">
+                                            <summary>Hủy đơn hàng (khi chưa chuyển sang Đang giao)</summary>
+                                            <form method="post" class="tb-panel-inner" onsubmit="return confirm('Xác nhận hủy đơn hàng #<?= $maDH ?>?');">
+                                                <?= csrfField() ?>
+                                                <input type="hidden" name="tab" value="<?= e($tab) ?>">
+                                                <input type="hidden" name="ma_don_hang" value="<?= $maDH ?>">
+                                                <div class="tb-field">
+                                                    <label for="ly-do-huy-<?= $maDH ?>">Lý do hủy đơn (tùy chọn)</label>
+                                                    <input type="text" id="ly-do-huy-<?= $maDH ?>" name="ly_do_huy" maxlength="300"
+                                                           class="tb-textarea" placeholder="Ví dụ: Đổi ý, đặt nhầm sách, muốn đổi địa chỉ...">
+                                                </div>
+                                                <button type="submit" name="hanh_dong" value="huy_don" class="tb-btn-return">Hủy đơn hàng</button>
+                                            </form>
+                                        </details>
                                     <?php endif; ?>
 
                                     <?php if ($coTheBamDon): ?>
@@ -401,7 +430,7 @@ include __DIR__ . "/../layout/header.php";
                                     ?>
                                         <details class="tb-review-panel" id="danh-gia-don-<?= $maDH ?>" <?= $moPanelDG ? 'open' : '' ?>>
                                             <summary>
-                                                <?= $daDanhGiaHet ? '★ Xem / cập nhật đánh giá sản phẩm' : '★ Thêm đánh giá sao & bình luận cho đơn hàng này' ?>
+                                                <?= $daDanhGiaHet ? 'Đánh giá sản phẩm' : '★ Thêm đánh giá sao & bình luận cho đơn hàng này' ?>
                                             </summary>
                                             <form method="post" class="tb-panel-inner">
                                                 <?= csrfField() ?>
@@ -450,8 +479,62 @@ include __DIR__ . "/../layout/header.php";
                                         </details>
                                     <?php endif; ?>
 
+                                    <?php if ($coTheDoiTraSauNhan): ?>
+                                        <details class="tb-action-box" id="panel-don-<?= $maDH ?>" <?= $moPanelDon ? 'open' : '' ?>>
+                                            <summary>↩ Yêu cầu trả hàng / đổi hàng (có lý do)</summary>
+                                            <form method="post" class="tb-panel-inner">
+                                                <?= csrfField() ?>
+                                                <input type="hidden" name="tab" value="<?= e($tab) ?>">
+                                                <input type="hidden" name="ma_don_hang" value="<?= $maDH ?>">
+
+                                                <div class="tb-field">
+                                                    <span class="tb-field-label">Loại yêu cầu</span>
+                                                    <div class="tb-radio-row">
+                                                        <label><input type="radio" name="loai_yeu_cau" value="tra hang" checked> Trả hàng</label>
+                                                        <label><input type="radio" name="loai_yeu_cau" value="doi hang"> Đổi hàng</label>
+                                                    </div>
+                                                </div>
+
+                                                <?php if (!empty($don['sanPham'])): ?>
+                                                    <div class="tb-field">
+                                                        <span class="tb-field-label">Chọn sách &amp; số lượng cần trả / đổi</span>
+                                                        <div class="tb-return-books">
+                                                            <?php foreach ($don['sanPham'] as $sp):
+                                                                $maSachSp = (int)$sp['MaSach'];
+                                                                $slMua    = (int)$sp['SoLuong'];
+                                                            ?>
+                                                                <div class="tb-return-book-row">
+                                                                    <label>
+                                                                        <input type="checkbox" name="chon_sach[]" value="<?= $maSachSp ?>" checked>
+                                                                        <span><?= e($sp['TenSach']) ?> (đã mua <?= $slMua ?>)</span>
+                                                                    </label>
+                                                                    <div>
+                                                                        SL:
+                                                                        <input type="number" class="tb-qty-input"
+                                                                               name="so_luong[<?= $maSachSp ?>]"
+                                                                               value="<?= $slMua ?>" min="1" max="<?= $slMua ?>">
+                                                                    </div>
+                                                                  </div>
+                                                            <?php endforeach; ?>
+                                                        </div>
+                                                    </div>
+                                                <?php endif; ?>
+
+                                                <div class="tb-field">
+                                                    <label for="ly-do-sau-<?= $maDH ?>">Lý do trả / đổi hàng <span style="color:var(--red)">*</span></label>
+                                                    <textarea class="tb-textarea" id="ly-do-sau-<?= $maDH ?>" name="ly_do" rows="3" maxlength="1000" required
+                                                              placeholder="Nhập rõ lý do bạn muốn trả hoặc đổi hàng..."></textarea>
+                                                </div>
+
+                                                <button type="submit" name="hanh_dong" value="gui_doi_tra" class="tb-btn-return">
+                                                    Gửi yêu cầu trả / đổi hàng
+                                                </button>
+                                            </form>
+                                        </details>
+                                    <?php endif; ?>
+
                                     <div class="tb-foot">
-                                        <a class="tb-link" href="<?= BASE_URL ?>trangchu.php">Tiếp tục mua sách →</a>
+                                        <a class="tb-link" href="<?= BASE_URL ?>trangchu.php">Tiếp tục mua sách</a>
                                         <?php if ($chuaDoc): ?>
                                             <form method="post">
                                                 <?= csrfField() ?>

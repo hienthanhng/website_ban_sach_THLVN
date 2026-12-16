@@ -1,11 +1,14 @@
 <?php
-// Kiểm tra đăng nhập và phân quyền. Gọi ở ĐẦU mỗi trang cần bảo vệ.
+// Kiểm tra đăng nhập, trạng thái hoạt động trong CSDL và phân quyền.
+// Gọi ở ĐẦU mỗi trang cần bảo vệ.
 require_once __DIR__ . "/../db.php";
+require_once __DIR__ . "/../functions.php";
 
 // Trang cần đăng nhập (giỏ hàng, đơn hàng, hồ sơ...)
 function checkSession()
 {
-    if (empty($_SESSION['user_id'])) {
+    global $conn;
+    if (empty($_SESSION['user_id']) || !kiemTraTaiKhoanHoatDong($conn)) {
         header("Location: " . BASE_URL . "both/login.php");
         exit();
     }

@@ -8,7 +8,7 @@ $ok       = $kq && $kq['ok'];
 $loi      = ($kq && !$kq['ok']) ? $kq['loi'] : [];
 $ncc      = $kq ? $kq['ncc'] : '';
 $rows     = $kq ? $kq['rows'] : [];
-$dongForm = ($kq && !$kq['ok'] && !empty($kq['dongForm'])) ? $kq['dongForm'] : [['ma' => '', 'sl' => '']];
+$dongForm = ($kq && !$kq['ok'] && !empty($kq['dongForm'])) ? $kq['dongForm'] : [['ma' => '', 'sl' => '', 'dg' => '']];
 require __DIR__ . '/inc/dau.php';
 ?>
         <?php if ($ok): ?>
@@ -37,7 +37,7 @@ require __DIR__ . '/inc/dau.php';
                     <div class="field"><label>Ngày nhập</label><input type="date" name="ngay" value="<?= date('Y-m-d') ?>"></div>
                 </div>
                 <table class="table-input">
-                    <thead><tr><th>Sách</th><th style="width:200px">Số lượng nhập</th><th style="width:60px"></th></tr></thead>
+                    <thead><tr><th>Sách</th><th style="width:160px">Số lượng nhập</th><th style="width:180px">Đơn giá nhập (đ)</th><th style="width:60px"></th></tr></thead>
                     <tbody id="thanBang">
                     <?php foreach ($dongForm as $df): ?>
                         <tr>
@@ -48,6 +48,7 @@ require __DIR__ . '/inc/dau.php';
                         </select>
                     </td>
                     <td><input type="number" name="sl[]" min="1" placeholder="0" value="<?= e($df['sl']) ?>"></td>
+                    <td><input type="number" name="dg[]" min="0" step="100" placeholder="Tùy chọn" value="<?= e($df['dg'] ?? '') ?>"></td>
                     <td><button type="button" class="btn-xoa" title="Xóa dòng">✕</button></td>
                 </tr>
                     <?php endforeach; ?>
@@ -62,6 +63,7 @@ require __DIR__ . '/inc/dau.php';
                         </select>
                     </td>
                     <td><input type="number" name="sl[]" min="1" placeholder="0"></td>
+                    <td><input type="number" name="dg[]" min="0" step="100" placeholder="Tùy chọn"></td>
                     <td><button type="button" class="btn-xoa" title="Xóa dòng">✕</button></td>
                 </tr>
                 </template>

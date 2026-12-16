@@ -42,6 +42,7 @@ if ($sach && $_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $them = min($soLuong, $ton - $daCo);
             $_SESSION['cart'][$maSach] = $daCo + $them;
+            luuGioHangVaoCSDL($conn, (int)$_SESSION['user_id']);
             datThongBao('ok', 'Đã thêm ' . $them . ' cuốn vào giỏ hàng.');
         }
     }
@@ -112,6 +113,11 @@ function veSao($so) { $so = max(0, min(5, (int)round($so))); return str_repeat('
 ?>
 <link rel="stylesheet" href="<?= BASE_URL ?>css/danh-muc.css">
 <link rel="stylesheet" href="<?= BASE_URL ?>css/chi-tiet-sach.css">
+<style>
+.ct-qty-btn.minus, .ct-qty-btn.plus { background:#6b7280 !important; }
+.ct-qty-btn.minus:hover, .ct-qty-btn.plus:hover { background:#4b5563 !important; }
+.ct-qty-btn[disabled] { background:#c9d3df !important; }
+</style>
 
 <div class="layout">
     <?php include("../layout/sidebar.php"); ?>
@@ -124,7 +130,7 @@ function veSao($so) { $so = max(0, min(5, (int)round($so))); return str_repeat('
         <?php endif; ?>
 
         <?php if (!$sach): ?>
-            <div class="ct-box ct-empty">
+           <div class="ct-box ct-empty">
                 <p>Không tìm thấy sách này hoặc sách hiện không được bán.</p>
                 <a class="ct-btn" href="<?= BASE_URL ?>customer/danh-muc.php">← Về danh mục</a>
             </div>

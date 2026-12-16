@@ -5,7 +5,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') { chuyenHuong('kho-lap-phieu-xuat.php
 
 $loi = []; $dong = []; $dongForm = [];   // $dongForm: các dòng người dùng đã nhập, để hiện lại khi có lỗi
 $lyDo = layPost('lyDo');
+$ngay = layPost('ngay');
 if (!in_array($lyDo, ['Sách hỏng', 'Sách thất lạc', 'Trả nhà xuất bản'], true)) { $loi[] = 'Vui lòng chọn lý do xuất kho.'; $lyDo = ''; }
+if ($ngay !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $ngay)) { $loi[] = 'Ngày xuất không hợp lệ.'; }
 $dsSach = (isset($_POST['sach']) && is_array($_POST['sach'])) ? $_POST['sach'] : [];
 $dsSl   = (isset($_POST['sl']) && is_array($_POST['sl'])) ? $_POST['sl'] : [];
 foreach ($dsSach as $i => $ma) {
@@ -28,7 +30,7 @@ if (count($loi) === 0) {
         $s = timTheoMa($sachs, $d['ma']);
         $rows[] = ['ten' => $s['ten'], 'sl' => $d['sl'], 'truoc' => $s['ton'], 'sau' => $s['ton'] - $d['sl']];
     }
-    $loiGhi = guiPhieuXuat($conn, $nhanVien['ma'], $lyDo, $dong);
+    $loiGhi = guiPhieuXuat($conn, $nhanVien['ma'], $lyDo, $dong, $ngay !== '' ? $ngay : null);
     if ($loiGhi !== null) { $loi[] = $loiGhi; }
 }
 luuKetQua('phieu_xuat', ['ok' => count($loi) === 0, 'lyDo' => $lyDo, 'loi' => $loi, 'rows' => $rows, 'dongForm' => $dongForm]);

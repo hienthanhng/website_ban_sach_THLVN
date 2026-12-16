@@ -1,6 +1,7 @@
 <?php
 // Xử lý đăng nhập: kiểm tra tài khoản, tạo session, chuyển trang theo vai trò.
 require_once __DIR__ . "/../db.php";
+require_once __DIR__ . "/../functions.php";
 
 function chuyenTrang(string $duongDan): void
 {
@@ -82,5 +83,9 @@ $_SESSION['user_id']  = (int) $taiKhoan['MaTaiKhoan'];
 $_SESSION['username'] = $taiKhoan['TenDangNhap'];
 $_SESSION['fullname'] = $taiKhoan['HoTen'];
 $_SESSION['role']     = $taiKhoan['VaiTro'];
+
+if ($taiKhoan['VaiTro'] === ROLE_CUSTOMER) {
+    dongBoGioHangTuCSDL($conn, (int) $taiKhoan['MaTaiKhoan']);
+}
 
 chuyenTheoVaiTro($taiKhoan['VaiTro']);

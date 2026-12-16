@@ -240,3 +240,128 @@ function thongTinCuaHang()
         'gioLam' => 'Thứ 2 - Thứ 7: 8:00 - 21:00 · Chủ nhật: 8:00 - 17:00',
     ];
 }
+
+// Kiểm tra tài khoản đang giữ session có còn tồn tại & hoạt động trong CSDL không.
+// Nếu đã bị khóa giữa phiên -> xóa phiên ngay, ghi thông báo lỗi đăng nhập, trả về false.
+function kiemTraTaiKhoanHoatDong($conn)
+{
+    if (empty($_SESSION['user_id'])) {
+        return false;
+    }
+    $maTK = (int) $_SESSION['user_id'];
+    $stmt = $conn->prepare("SELECT TrangThai, LyDoKhoa FROM TaiKhoan WHERE MaTaiKhoan = ? LIMIT 1");
+    $stmt->bind_param("i", $maTK);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+
+    if ($row && $row['TrangThai'] === 'hoat dong') {
+        return true;
+    }
+
+    $lyDo = $row && trim((string)$row['LyDoKhoa']) !== '' ? ' Lý do: ' . $row['LyDoKhoa'] : '';
+    $_SESSION = [];
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_regenerate_id(true);
+    }
+    $_SESSION['loi_dang_nhap'] = 'Tài khoản của bạn đã bị khóa hoặc không còn hoạt động.' . $lyDo;
+    return false;
+}
+
+// Lưu $_SESSION['cart'] xuống bảng GioHang + ChiTietGioHang cho khách hàng
+function luuGioHangVaoCSDL($conn, $maKhachHang)
+{
+    $maKhachHang = (int) $maKhachHang;
+    if ($maKhachHang <= 0) {
+        return;
+    }
+    $gio = (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) ? $_SESSION['cart'] : [];
+
+    try {
+        $st = $conn->prepare("SELECT MaGioHang FROM GioHang WHERE MaKhachHang = ? LIMIT 1");
+        $st->bind_param("i", $maKhachHang);
+        $st->execute();
+        $r = $st->get_result()->fetch_assoc();
+        $st->close();
+
+        if (!$r) {
+            if (!$gio) {
+                return;
+            }
+            $stIns = $conn->prepare("INSERT INTO GioHang (MaKhachHang) VALUES (?)");
+            $stIns->bind_param("i", $maKhachHang);
+            $stIns->execute();
+            $maGioHang = (int) $conn->insert_id;
+            $stIns->close();
+        } else {
+            $maGioHang = (int) $r['MaGioHang'];
+        }
+
+        $stDel = $conn->prepare("DELETE FROM ChiTietGioHang WHERE MaGioHang = ?");
+        $stDel->bind_param("i", $maGioHang);
+        $stDel->execute();
+        $stDel->close();
+
+        if ($gio) {
+            $stSach = $conn->prepare("SELECT MaSach FROM Sach WHERE MaSach = ? AND TrangThai = 'dang ban' AND TrangThaiDuyet = 'da duyet'");
+            $stInsCT = $conn->prepare("INSERT INTO ChiTietGioHang (MaGioHang, MaSach, SoLuong) VALUES (?, ?, ?)");
+            foreach ($gio as $maSach => $sl) {
+                $maSach = (int) $maSach;
+                $sl     = (int) $sl;
+                if ($maSach <= 0 || $sl <= 0) {
+                    continue;
+                }
+                $stSach->bind_param("i", $maSach);
+                $stSach->execute();
+                if ($stSach->get_result()->num_rows > 0) {
+                    $stInsCT->bind_param("iii", $maGioHang, $maSach, $sl);
+                    $stInsCT->execute();
+                }
+            }
+            $stSach->close();
+            $stInsCT->close();
+        }
+    } catch (Throwable $ex) {
+        error_log('[cart_sync] ' . $ex->getMessage());
+    }
+}
+
+// Nạp giỏ hàng từ CSDL vào $_SESSION['cart'] khi khách hàng đăng nhập
+function dongBoGioHangTuCSDL($conn, $maKhachHang)
+{
+    $maKhachHang = (int) $maKhachHang;
+    if ($maKhachHang <= 0) {
+        return;
+    }
+    if (!isset($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
+        $_SESSION['cart'] = [];
+    }
+
+    try {
+        $st = $conn->prepare(
+            "SELECT ct.MaSach, ct.SoLuong, s.SoLuongTon
+               FROM GioHang g
+               JOIN ChiTietGioHang ct ON ct.MaGioHang = g.MaGioHang
+               JOIN Sach s ON s.MaSach = ct.MaSach
+              WHERE g.MaKhachHang = ?
+                AND s.TrangThai = 'dang ban'
+                AND s.TrangThaiDuyet = 'da duyet'
+                AND s.SoLuongTon > 0"
+        );
+        $st->bind_param("i", $maKhachHang);
+        $st->execute();
+        $rows = $st->get_result()->fetch_all(MYSQLI_ASSOC);
+        $st->close();
+
+        foreach ($rows as $r) {
+            $ma = (int) $r['MaSach'];
+            $sl = min((int) $r['SoLuong'], (int) $r['SoLuongTon']);
+            if ($sl > 0) {
+                $_SESSION['cart'][$ma] = max((int) ($_SESSION['cart'][$ma] ?? 0), $sl);
+            }
+        }
+        luuGioHangVaoCSDL($conn, $maKhachHang);
+    } catch (Throwable $ex) {
+        error_log('[cart_load] ' . $ex->getMessage());
+    }
+}
