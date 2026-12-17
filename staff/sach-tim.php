@@ -109,14 +109,13 @@ require __DIR__ . '/inc/dau.php';
                 <div class="field">
                     <label for="tu-khoa-nb">Từ khóa tìm kiếm nội bộ</label>
                     <input type="text" id="tu-khoa-nb" name="q" value="<?= e($q) ?>"
-                           placeholder="Nhập tên sách, tác giả, ISBN, mã đơn (#1), tên/email/SĐT/ID khách hàng...">
+                           placeholder="Nhập tên sách, tác giả, mã đơn, tên/email/SĐT/ID khách hàng...">
                 </div>
                 <button class="btn fill" type="submit">Tìm kiếm</button>
             </form>
         </section>
 
         <?php if ($q === ''): ?>
-            <div class="alert info">Nhập từ khóa vào ô tìm kiếm ở trên (hoặc thanh tìm kiếm trên header) để tra cứu nội bộ.</div>
         <?php elseif (!$kqSach && !$kqDon && !$kqKhach): ?>
             <div class="alert info">Không tìm thấy kết quả nội bộ phù hợp với "<?= e($q) ?>".</div>
         <?php endif; ?>

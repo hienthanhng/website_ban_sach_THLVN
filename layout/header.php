@@ -299,8 +299,6 @@ $qTim      = is_string($_GET['q'] ?? null) ? $_GET['q'] : '';
             <li><a href="<?= BASE_URL ?>customer/don-hang.php">Đơn hàng của tôi</a></li>
             <li><a href="<?= BASE_URL ?>customer/thong-bao.php">Thông báo</a></li>
           <?php elseif ($laNhanVien): ?>
-            <li><a href="<?= BASE_URL ?>staff/trang-chu.php">Trang chủ nhân viên</a></li>
-            <li><a href="<?= BASE_URL ?>staff/thong-bao.php">Thông báo nhân viên</a></li>
           <?php elseif ($laAdmin): ?>
             <li><a href="<?= BASE_URL ?>admin/thong-ke.php">Tổng quan quản trị</a></li>
           <?php endif; ?>
