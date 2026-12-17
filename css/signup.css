@@ -1,0 +1,131 @@
+/* CSS riêng của trang đăng ký (màu lấy theo biến trong assets/style.css) */
+.signup-page {
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px;
+}
+
+.signup-box {
+    width: 100%;
+    max-width: 480px;
+    padding: 32px;
+    background: var(--white);
+    border: 1px solid #d6e6fb;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(15, 47, 92, .08);
+}
+
+.signup-box h1 {
+    margin: 0;
+    font-family: 'Lora', serif;
+    color: var(--blue-900);
+    text-align: center;
+}
+
+.signup-sub {
+    margin: 8px 0 24px;
+    font-size: 14px;
+    color: var(--text-2);
+    text-align: center;
+}
+
+.signup-error {
+    margin-bottom: 16px;
+    padding: 10px 12px;
+    border: 1px solid #f5c2bd;
+    border-radius: var(--radius);
+    background: #fdecea;
+    color: var(--red);
+    font-size: 14px;
+    list-style-position: inside;
+}
+
+.signup-box form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.signup-box label {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.signup-box input {
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 12px;
+    border: 1px solid #cfe0f7;
+    border-radius: var(--radius);
+    font: inherit;
+    font-size: 14px;
+}
+
+.signup-box input:focus {
+    outline: 2px solid var(--blue-600);
+    border-color: transparent;
+}
+
+.signup-box form button {
+    margin-top: 8px;
+    padding: 12px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--blue-600);
+    color: var(--white);
+    font-weight: 700;
+}
+
+.signup-box form button:hover {
+    background: var(--blue-700);
+}
+
+.signup-foot {
+    margin: 20px 0 0;
+    font-size: 14px;
+    text-align: center;
+}
+
+.signup-foot a {
+    color: var(--blue-600);
+    font-weight: 700;
+}
+
+/* Hai ô mật khẩu nằm cạnh nhau, màn hình hẹp thì xếp dọc */
+.signup-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.signup-row label {
+    flex: 1 1 180px;
+}
+
+.signup-box label input {
+    display: block;
+    margin-top: 6px;
+    font-weight: 400;
+}
+
+.signup-box select {
+    display: block;
+    width: 100%;
+    margin: 6px 0 8px;
+    padding: 12px;
+    border: 1px solid #cfe0f7;
+    border-radius: var(--radius);
+    background: var(--white);
+    font: inherit;
+    font-size: 14px;
+}
+
+.signup-success {
+    margin-bottom: 16px;
+    padding: 10px 12px;
+    border: 1px solid #b7e1c1;
+    border-radius: var(--radius);
+    background: #eaf7ee;
+    color: #1e6b34;
+    font-size: 14px;
+}
