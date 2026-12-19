@@ -358,43 +358,47 @@ function hienSach($conn, $maSach)
 }
 
 // --- Kho (bảng PhieuKho + ChiTietPhieuKho; trigger trong CSDL tự cập nhật Sach.SoLuongTon) ---
-function guiPhieuNhap($conn, $maNV, $nhaCungCap, $dong, $ngay = null)
+function guiPhieuNhap($conn, $maNV, $nhaCungCap, $dong, $ngay = null, &$maPhieuMoi = 0)
 {
-    return trongGiaoDich($conn, function () use ($conn, $maNV, $nhaCungCap, $dong, $ngay) {
+    $maPhieuMoi = 0;
+    return trongGiaoDich($conn, function () use ($conn, $maNV, $nhaCungCap, $dong, $ngay, &$maPhieuMoi) {
         $gop = [];
-        $tongTien = 0.0;
-        $coDonGia = false;
         foreach ($dong as $d) {
-            $m = (int)$d['ma'];
+            $m  = (int)$d['ma'];
             $sl = (int)$d['sl'];
-            $dg = isset($d['donGia']) && $d['donGia'] !== null ? (float)$d['donGia'] : null;
+            $dg = isset($d['donGia']) && $d['donGia'] !== null ? (float)$d['donGia'] : 0.0;
             if (!isset($gop[$m])) {
-                $gop[$m] = ['sl' => 0, 'donGia' => $dg];
+                $gop[$m] = ['sl' => 0, 'thanhTien' => 0.0, 'donGia' => $dg];
             }
             $gop[$m]['sl'] += $sl;
-            if ($dg !== null) {
-                $coDonGia = true;
-                $gop[$m]['donGia'] = $dg;
-                $tongTien += $sl * $dg;
-            }
+            $gop[$m]['thanhTien'] += $sl * $dg;
         }
+
+        $tongTien = 0.0;
+        foreach ($gop as $m => &$ct) {
+            $ct['donGia'] = $ct['sl'] > 0 ? round($ct['thanhTien'] / $ct['sl'], 2) : 0.0;
+            $tongTien += $ct['thanhTien'];
+        }
+        unset($ct);
+
         $ngayLap = ($ngay && preg_match('/^\d{4}-\d{2}-\d{2}$/', $ngay)) ? ($ngay . ' ' . date('H:i:s')) : date('Y-m-d H:i:s');
-        $tongDb  = $coDonGia ? $tongTien : null;
 
         thucThi($conn, "INSERT INTO PhieuKho (LoaiPhieu, NgayLap, NhaCungCap, TongTien, MaNhanVien) VALUES ('nhap kho', ?, ?, ?, ?)",
-                'ssdi', [$ngayLap, $nhaCungCap, $tongDb, $maNV]);
-        $maPhieu = $conn->insert_id;
+                'ssdi', [$ngayLap, $nhaCungCap, $tongTien, $maNV]);
+        $maPhieu = (int)$conn->insert_id;
         foreach ($gop as $maSach => $ct) {
             thucThi($conn, "INSERT INTO ChiTietPhieuKho (MaPhieu, MaSach, SoLuong, DonGia) VALUES (?, ?, ?, ?)",
                     'iiid', [$maPhieu, $maSach, $ct['sl'], $ct['donGia']]);
         }
+        $maPhieuMoi = $maPhieu;
         return null;
     });
 }
 
-function guiPhieuXuat($conn, $maNV, $lyDo, $dong, $ngay = null)
+function guiPhieuXuat($conn, $maNV, $lyDo, $dong, $ngay = null, &$maPhieuMoi = 0)
 {
-    return trongGiaoDich($conn, function () use ($conn, $maNV, $lyDo, $dong, $ngay) {
+    $maPhieuMoi = 0;
+    return trongGiaoDich($conn, function () use ($conn, $maNV, $lyDo, $dong, $ngay, &$maPhieuMoi) {
         $gop = gopDong($dong);
         foreach ($gop as $maSach => $sl) {   // khóa dòng + kiểm tra lại tồn kho
             $s = truyVan($conn, "SELECT TenSach, SoLuongTon FROM Sach WHERE MaSach = ? FOR UPDATE", 'i', [$maSach]);
@@ -403,12 +407,145 @@ function guiPhieuXuat($conn, $maNV, $lyDo, $dong, $ngay = null)
         }
         $ngayLap = ($ngay && preg_match('/^\d{4}-\d{2}-\d{2}$/', $ngay)) ? ($ngay . ' ' . date('H:i:s')) : date('Y-m-d H:i:s');
         thucThi($conn, "INSERT INTO PhieuKho (LoaiPhieu, NgayLap, LyDo, MaNhanVien) VALUES ('xuat kho', ?, ?, ?)", 'ssi', [$ngayLap, $lyDo, $maNV]);
-        $maPhieu = $conn->insert_id;
+        $maPhieu = (int)$conn->insert_id;
         foreach ($gop as $maSach => $sl) {
             thucThi($conn, "INSERT INTO ChiTietPhieuKho (MaPhieu, MaSach, SoLuong) VALUES (?, ?, ?)", 'iii', [$maPhieu, $maSach, $sl]);
         }
+        $maPhieuMoi = $maPhieu;
         return null;
     });
+}
+
+// Hủy phiếu nhập / xuất kho theo MaPhieu (lưu trạng thái & lý do hủy vào PhieuKho.GhiChu, hoàn tác tồn kho).
+// Trả về null nếu thành công, hoặc chuỗi thông báo lỗi nếu thất bại.
+function huyPhieuKho($conn, $maPhieu, $loaiMongMuon, $maNV, $tenNV, $ngayHuy, $lyDoHuy, &$ketQuaHuy = [])
+{
+    $maPhieu  = (int)$maPhieu;
+    $lyDoHuy  = trim((string)$lyDoHuy);
+    $ketQuaHuy = [];
+
+    if ($maPhieu <= 0) {
+        return 'Vui lòng nhập mã phiếu hợp lệ (số nguyên dương).';
+    }
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$ngayHuy)) {
+        return 'Ngày hủy phiếu không hợp lệ.';
+    }
+    if ($lyDoHuy === '') {
+        return 'Bắt buộc phải nhập lý do hủy phiếu.';
+    }
+    if (mb_strlen($lyDoHuy) > 500) {
+        return 'Lý do hủy tối đa 500 ký tự.';
+    }
+
+    return trongGiaoDich($conn, function () use ($conn, $maPhieu, $loaiMongMuon, $maNV, $tenNV, $ngayHuy, $lyDoHuy, &$ketQuaHuy) {
+        $rows = truyVan(
+            $conn,
+            "SELECT MaPhieu, LoaiPhieu, NgayLap, NhaCungCap, LyDo, TongTien, GhiChu, MaDonHang
+               FROM PhieuKho WHERE MaPhieu = ? FOR UPDATE",
+            'i',
+            [$maPhieu]
+        );
+        if (!$rows) {
+            return 'Không tìm thấy phiếu kho có mã #' . $maPhieu . '.';
+        }
+        $phieu = $rows[0];
+        if ($phieu['LoaiPhieu'] !== $loaiMongMuon) {
+            $tenLoai = [
+                'nhap kho' => 'phiếu nhập kho',
+                'xuat kho' => 'phiếu xuất kho',
+                'kiem ke'  => 'phiếu kiểm kê',
+            ][$phieu['LoaiPhieu']] ?? $phieu['LoaiPhieu'];
+            return 'Phiếu #' . $maPhieu . ' là ' . $tenLoai . ', không thể hủy tại trang này.';
+        }
+        if (!empty($phieu['MaDonHang'])) {
+            return 'Phiếu xuất #' . $maPhieu . ' thuộc đơn hàng #' . (int)$phieu['MaDonHang'] . ', không thể hủy trực tiếp tại kho.';
+        }
+        if (strpos((string)$phieu['GhiChu'], '[DA HUY]') !== false) {
+            return 'Phiếu #' . $maPhieu . ' đã được hủy trước đó.';
+        }
+
+        $chiTiet = truyVan(
+            $conn,
+            "SELECT c.MaSach, c.SoLuong, c.DonGia, s.TenSach, s.SoLuongTon
+               FROM ChiTietPhieuKho c
+               JOIN Sach s ON s.MaSach = c.MaSach
+              WHERE c.MaPhieu = ?
+              ORDER BY c.MaSach ASC
+              FOR UPDATE",
+            'i',
+            [$maPhieu]
+        );
+        if (!$chiTiet) {
+            return 'Phiếu #' . $maPhieu . ' không có chi tiết sách để hoàn tác.';
+        }
+
+        // Kiểm tra tồn kho trước khi hoàn tác phiếu nhập (trừ lại số lượng đã nhập)
+        if ($loaiMongMuon === 'nhap kho') {
+            foreach ($chiTiet as $ct) {
+                $tonHienTai = (int)$ct['SoLuongTon'];
+                $slPhieu    = (int)$ct['SoLuong'];
+                if ($tonHienTai < $slPhieu) {
+                    return 'Không đủ tồn kho để hủy phiếu nhập #' . $maPhieu . ': sách "' . $ct['TenSach']
+                         . '" hiện chỉ còn ' . $tonHienTai . ' cuốn (cần trừ lại ' . $slPhieu . ' cuốn). Thao tác hủy đã bị hủy bỏ.';
+                }
+            }
+        }
+
+        $hoanTacRows = [];
+        foreach ($chiTiet as $ct) {
+            $maSach     = (int)$ct['MaSach'];
+            $slPhieu    = (int)$ct['SoLuong'];
+            $tonTruoc   = (int)$ct['SoLuongTon'];
+            if ($loaiMongMuon === 'nhap kho') {
+                $tonSau = $tonTruoc - $slPhieu;
+                thucThi($conn, "UPDATE Sach SET SoLuongTon = SoLuongTon - ? WHERE MaSach = ?", 'ii', [$slPhieu, $maSach]);
+            } else {
+                $tonSau = $tonTruoc + $slPhieu;
+                thucThi($conn, "UPDATE Sach SET SoLuongTon = SoLuongTon + ? WHERE MaSach = ?", 'ii', [$slPhieu, $maSach]);
+            }
+            $hoanTacRows[] = [
+                'ten'       => $ct['TenSach'],
+                'sl'        => $slPhieu,
+                'truoc'     => $tonTruoc,
+                'sau'       => $tonSau,
+                'thanhTien' => $slPhieu * (float)($ct['DonGia'] ?? 0),
+            ];
+        }
+
+        $dauHuy = '[DA HUY] Ngày hủy: ' . date('d/m/Y', strtotime($ngayHuy))
+                . ' | NV: ' . $tenNV . ' (#' . (int)$maNV . ')'
+                . ' | Lý do: ' . $lyDoHuy;
+        $ghiChuCu  = trim((string)($phieu['GhiChu'] ?? ''));
+        $ghiChuMoi = $ghiChuCu !== '' ? ($ghiChuCu . "\n" . $dauHuy) : $dauHuy;
+        thucThi($conn, "UPDATE PhieuKho SET GhiChu = ? WHERE MaPhieu = ?", 'si', [$ghiChuMoi, $maPhieu]);
+
+        $ketQuaHuy = [
+            'maPhieu' => $maPhieu,
+            'ngayHuy' => $ngayHuy,
+            'lyDoHuy' => $lyDoHuy,
+            'rows'    => $hoanTacRows,
+            'tongTien'=> (float)($phieu['TongTien'] ?? 0),
+        ];
+        return null;
+    });
+}
+
+// Danh sách phiếu kho gần đây để nhân viên tiện tra cứu mã phiếu
+function layPhieuKhoGanDay($conn, $loaiPhieu, $gioiHan = 15)
+{
+    return truyVan(
+        $conn,
+        "SELECT p.MaPhieu, p.NgayLap, p.NhaCungCap, p.LyDo, p.TongTien, p.GhiChu, p.MaDonHang,
+                n.HoTen AS TenNhanVien,
+                (SELECT SUM(c.SoLuong) FROM ChiTietPhieuKho c WHERE c.MaPhieu = p.MaPhieu) AS TongSL
+           FROM PhieuKho p
+           LEFT JOIN NhanVien n ON n.MaNhanVien = p.MaNhanVien
+          WHERE p.LoaiPhieu = ?
+          ORDER BY p.MaPhieu DESC
+          LIMIT ?",
+        'si',
+        [$loaiPhieu, (int)$gioiHan]
+    );
 }
 
 // $thuc: [maSach => soLuongThucTe]
